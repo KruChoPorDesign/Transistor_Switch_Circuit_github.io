@@ -110,24 +110,69 @@
         .wire-black { stroke: #0f172a; }
         .wire-purple { stroke: #7e22ce; }
 
-        .electron {
-            fill: #ef4444;
-            r: 5;
-            filter: drop-shadow(0 0 5px #ef4444);
+        /* Jumper / Alligator Wire Interactive Styles */
+        .jumper-lead {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: opacity 0.25s ease, stroke-width 0.2s ease;
+            cursor: pointer;
         }
-        .electron-pulse {
-            fill: #a855f7;
-            r: 5;
-            filter: drop-shadow(0 0 6px #c084fc);
+        .jumper-lead:hover {
+            stroke-width: 6.5;
         }
-        .electron-pulse-c {
-            fill: #fbbf24;
-            r: 5;
-            filter: drop-shadow(0 0 6px #f59e0b);
+        .jumper-unplugged {
+            fill: none;
+            stroke: #94a3b8;
+            stroke-width: 2.2;
+            stroke-dasharray: 6, 5;
+            opacity: 0.55;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .jumper-unplugged:hover {
+            stroke: #0284c7;
+            opacity: 0.95;
+            stroke-width: 3;
+        }
+        .terminal-hit {
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .terminal-hit:hover {
+            opacity: 0.85;
+        }
+        @keyframes pulseSocket {
+            0%, 100% { r: 14; opacity: 0.75; }
+            50% { r: 19; opacity: 0.2; }
+        }
+        .socket-pulse-ring {
+            animation: pulseSocket 1.6s ease-in-out infinite;
+            pointer-events: none;
         }
 
         .probe-drop { 
             transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease; 
+        }
+
+        /* Subtle natural hand-held probe sway around the contact tip */
+        @keyframes probeNaturalSwayRed {
+            0%, 100% { transform: rotate(-1.8deg) translateY(0px); }
+            50% { transform: rotate(1.4deg) translateY(-1.5px); }
+        }
+        @keyframes probeNaturalSwayBlack {
+            0%, 100% { transform: rotate(1.6deg) translateY(0px); }
+            50% { transform: rotate(-1.5deg) translateY(-1.5px); }
+        }
+        .probe-natural-red {
+            transform-box: fill-box;
+            transform-origin: 50% 100%;
+            animation: probeNaturalSwayRed 2.4s ease-in-out infinite;
+        }
+        .probe-natural-black {
+            transform-box: fill-box;
+            transform-origin: 50% 100%;
+            animation: probeNaturalSwayBlack 2.7s ease-in-out infinite;
         }
 
         .hotspot {
@@ -248,10 +293,10 @@
                         <span>ขั้นตอนการเรียนรู้ด้วยชุดสาธิต</span>
                     </div>
                     <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
-                        <li class="flex items-start"><span class="text-cyan-400 font-bold mr-1.5">•</span> <span>คลิกที่ <strong>กรอบไฮไลท์สีฟ้า</strong> บนแผงวงจรเพื่อศึกษาข้อมูลอุปกรณ์</span></li>
-                        <li class="flex items-start"><span class="text-cyan-400 font-bold mr-1.5">•</span> <span>เปลี่ยนสวิตช์ <strong>INPUT SELECT</strong> ด้านล่างเพื่อสังเกตการตัด-ต่อกระแส</span></li>
-                        <li class="flex items-start"><span class="text-cyan-400 font-bold mr-1.5">•</span> <span>สังเกต <strong>กระแส Base (IB)</strong> และ <strong>กระแส Collector (IC)</strong> เมื่อ LED สว่าง</span></li>
-                        <li class="flex items-start"><span class="text-cyan-400 font-bold mr-1.5">•</span> <span>คลิกปุ่ม <strong>ผังวงจร (Schematic)</strong> ด้านบนเพื่อดูแผนผังวงจรสำหรับต่อสายตาม</span></li>
+                        <li class="flex items-start"><span class="text-amber-400 font-bold mr-1.5">1.</span> <span><strong>ต่อสายจั๊ม / ปากคีบ (Jumper/Alligator):</strong> แตะที่จุดต่อบนบอร์ดหรือแถบสายจั๊มให้ครบทั้ง 6 จุดก่อนเริ่มทดลอง</span></li>
+                        <li class="flex items-start"><span class="text-cyan-400 font-bold mr-1.5">2.</span> <span>เปลี่ยนสวิตช์ <strong>INPUT SELECT</strong> ด้านล่างเพื่อสังเกตการตัด-ต่อกระแส</span></li>
+                        <li class="flex items-start"><span class="text-cyan-400 font-bold mr-1.5">3.</span> <span>สังเกต <strong>กระแสอิเล็กตรอน (Particle Flow)</strong> ที่ไหลผ่านขา Base (IB) และ Collector (IC)</span></li>
+                        <li class="flex items-start"><span class="text-cyan-400 font-bold mr-1.5">4.</span> <span>คลิกปุ่ม <strong>ผังวงจร (Schematic)</strong> ด้านบนเพื่อดูแผนผังวงจรสำหรับต่อสายตาม</span></li>
                     </ul>
                 </div>
 
@@ -393,8 +438,8 @@
                         <i class="fas fa-bolt"></i> ข้อปฏิบัติการวัดค่าทางไฟฟ้า
                     </div>
                     <ul class="list-disc pl-4 space-y-0.5 text-slate-300">
-                        <li><strong>วัดกระแส (A):</strong> ต่อแบบ <strong>อนุกรม</strong> (ระบบจำลองการปลด Jumper)</li>
-                        <li><strong>วัดแรงดัน (V):</strong> ต่อแบบ <strong>ขนาน</strong> คร่อมจุดที่ต้องการวัด</li>
+                        <li><strong>วัดกระแส (IB, IC):</strong> ต้อง <strong>ปลดสายจั๊มเปอร์จุดนั้นออกก่อน</strong> เพื่อแทรกแอมมิเตอร์แบบ <strong>อนุกรม</strong></li>
+                        <li><strong>วัดแรงดัน (VBE, VCE):</strong> ต่อสายจั๊มครบทุกจุด แล้ววัดแบบ <strong>ขนาน</strong> คร่อมจุดที่ต้องการ</li>
                     </ul>
                 </div>
 
@@ -544,7 +589,7 @@
                 <div class="metal-corner corner-br"></div>
 
                 <!-- Panel Header with View Switcher -->
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 border-b border-slate-300 pb-2.5 gap-2 shrink-0">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2.5 border-b border-slate-300 pb-2 gap-2 shrink-0">
                     <div class="text-left">
                         <div class="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-600/60 shadow-sm text-[9px] sm:text-[11px] text-slate-200 font-mono mb-1">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -576,9 +621,29 @@
                     </div>
                 </div>
 
+                <!-- Interactive Jumper / Alligator Wire Patch Toolbar -->
+                <div id="jumperToolbar" class="mb-2.5 bg-slate-900/95 border border-slate-700/80 rounded-xl p-2 sm:px-3 sm:py-2 shadow-md flex flex-col xl:flex-row items-start xl:items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2 flex-wrap w-full xl:w-auto">
+                        <span class="text-[11px] font-bold text-amber-400 flex items-center gap-1.5 shrink-0">
+                            <i class="fas fa-plug"></i> สายจั๊ม / ปากคีบ (<span id="jumperCountText" class="font-mono text-white">0/6</span>):
+                        </span>
+                        <div id="jumperChipsContainer" class="flex items-center gap-1.5 flex-wrap">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 w-full xl:w-auto justify-end">
+                        <button onclick="connectAllJumpers()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition shadow flex items-center gap-1">
+                            <i class="fas fa-link"></i> <span>ต่อสายครบทั้งหมด</span>
+                        </button>
+                        <button onclick="disconnectAllJumpers()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
+                            <i class="fas fa-unlink"></i> <span>ถอดสายทั้งหมด</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- SVG Container 1: Simulator Workbench -->
                 <div class="w-full relative flex-1 min-h-0 flex flex-col justify-center">
-                    <svg id="circuitSvg" viewBox="0 0 950 550" class="w-full h-auto max-h-[62vh] block select-none mx-auto" preserveAspectRatio="xMidYMid meet">
+                    <svg id="circuitSvg" viewBox="0 0 950 550" class="w-full h-auto max-h-[56vh] block select-none mx-auto" preserveAspectRatio="xMidYMid meet">
                         
                         <defs>
                             <g id="resistor"><polyline points="0,0 10,-10 20,10 30,-10 40,10 50,-10 60,0" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/></g>
@@ -594,6 +659,24 @@
                             <g id="socket-black"><circle cx="0" cy="0" r="11" fill="#1e293b" stroke="#020617" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#0f172a"/><circle cx="0" cy="0" r="3" fill="#000000"/></g>
                             <g id="socket-blue"><circle cx="0" cy="0" r="11" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#1e293b"/><circle cx="0" cy="0" r="3" fill="#000000"/></g>
                             <g id="socket-purple"><circle cx="0" cy="0" r="11" fill="#7e22ce" stroke="#581c87" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#1e293b"/><circle cx="0" cy="0" r="3" fill="#000000"/></g>
+
+                            <!-- Alligator Clip / Banana Plug Graphics -->
+                            <g id="clip-red">
+                                <rect x="-7" y="-16" width="14" height="12" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                                <polygon points="-5,-4 5,-4 2,4 -2,4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+                            </g>
+                            <g id="clip-black">
+                                <rect x="-7" y="-16" width="14" height="12" rx="3" fill="#1e293b" stroke="#020617" stroke-width="1.5"/>
+                                <polygon points="-5,-4 5,-4 2,4 -2,4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+                            </g>
+                            <g id="clip-purple">
+                                <rect x="-7" y="-16" width="14" height="12" rx="3" fill="#7e22ce" stroke="#4c1d95" stroke-width="1.5"/>
+                                <polygon points="-5,-4 5,-4 2,4 -2,4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+                            </g>
+                            <g id="clip-blue">
+                                <rect x="-7" y="-16" width="14" height="12" rx="3" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
+                                <polygon points="-5,-4 5,-4 2,4 -2,4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+                            </g>
                             
                             <!-- Realistic Multimeter Probes -->
                             <g id="probe-red">
@@ -618,14 +701,15 @@
                             </g>
                         </defs>
 
-                        <!-- Rails & Main Power -->
-                        <polyline points="80,480 880,480" class="wire wire-black"/>
+                        <!-- Rails & Main Power Printed Traces -->
+                        <polyline points="170,480 880,480" class="wire wire-black"/>
                         <line x1="80" y1="480" x2="80" y2="505" class="wire wire-black"/> 
                         <use href="#socket-black" x="80" y="480"/>
                         <use href="#ground" x="80" y="505"/>
                         <text x="80" y="545" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">GND</text>
 
-                        <polyline points="80,80 600,80" class="wire wire-red"/>
+                        <polyline points="180,80 600,80" class="wire wire-red"/>
+                        <use href="#socket-red" x="80" y="80"/>
                         <use href="#socket-red" x="180" y="80"/>
                         <text x="180" y="55" text-anchor="middle" font-size="18" font-weight="bold" fill="#dc2626">+5V</text>
 
@@ -650,12 +734,11 @@
                         <circle cx="250" cy="240" r="5" fill="#dc2626"/>
 
                         <polyline points="170,480 170,300 250,300" class="wire wire-black"/>
-                        <circle cx="170" cy="480" r="5" fill="#0f172a"/>
+                        <use href="#socket-black" x="170" y="480"/>
                         <circle cx="250" cy="300" r="5" fill="#0f172a"/>
 
-                        <!-- Pulse Wiring -->
-                        <polyline points="270,450 190,450 190,360 250,360" class="wire wire-purple"/>
-                        <circle cx="250" cy="360" r="5" fill="#0f172a"/>
+                        <!-- Pulse Input Socket & Terminal -->
+                        <use href="#socket-purple" x="250" y="360"/>
 
                         <!-- Input Select Labels -->
                         <text x="265" y="244" font-size="14" font-weight="bold" fill="#16a34a">ON (5V)</text>
@@ -675,22 +758,21 @@
                         <line x1="385" y1="300" x2="420" y2="300" class="wire"/>
 
                         <!-- Pulse sockets -->
+                        <!-- Pulse sockets (PULSE + and PULSE GND - jumper terminals) -->
                         <text x="252" y="454" font-size="14" font-weight="bold" fill="#7e22ce">+</text>
                         <use href="#socket-purple" x="270" y="450"/>
                         
                         <text x="352" y="454" font-size="14" font-weight="bold" fill="#1f2937">-</text>
                         <use href="#socket-black" x="335" y="450"/>
-                        <line x1="335" y1="450" x2="335" y2="480" class="wire wire-black"/>
-                        <circle cx="335" cy="480" r="5" fill="#0f172a"/>
+                        <use href="#socket-black" x="335" y="480"/>
 
                         <!-- Base Path -->
                         <use href="#socket-blue" x="420" y="300"/>
                         <text x="410" y="275" font-size="18" font-weight="bold" fill="#2563eb">+</text>
                         <text x="470" y="275" text-anchor="middle" font-size="20" font-weight="bold" fill="#1d4ed8">I<tspan baseline-shift="sub" font-size="14">B</tspan></text>
 
-                        <line id="wire-ib-jumper" x1="420" y1="300" x2="520" y2="300" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="8,4"/>
-                        <text x="470" y="325" text-anchor="middle" font-size="12" fill="#1d4ed8" font-weight="500">Insert Ammeter</text>
-                        <text x="470" y="340" text-anchor="middle" font-size="12" fill="#1d4ed8" font-weight="500">for I<tspan baseline-shift="sub" font-size="10">B</tspan></text>
+                        <text x="470" y="328" text-anchor="middle" font-size="11" fill="#1d4ed8" font-weight="600">Jumper / Ammeter</text>
+                        <text x="470" y="342" text-anchor="middle" font-size="11" fill="#1d4ed8" font-weight="600">for I<tspan baseline-shift="sub" font-size="9">B</tspan></text>
 
                         <use href="#socket-black" x="520" y="300"/>
                         <text x="520" y="275" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">COM</text>
@@ -706,9 +788,8 @@
                         <text x="585" y="60" font-size="18" font-weight="bold" fill="#dc2626">+</text>
                         <text x="660" y="55" text-anchor="middle" font-size="20" font-weight="bold" fill="#1d4ed8">I<tspan baseline-shift="sub" font-size="14">C</tspan></text>
 
-                        <line id="wire-ic-jumper" x1="600" y1="80" x2="720" y2="80" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="8,4"/>
-                        <text x="660" y="105" text-anchor="middle" font-size="12" fill="#1d4ed8" font-weight="500">Insert Ammeter</text>
-                        <text x="660" y="120" text-anchor="middle" font-size="12" fill="#1d4ed8" font-weight="500">for I<tspan baseline-shift="sub" font-size="10">C</tspan></text>
+                        <text x="660" y="108" text-anchor="middle" font-size="11" fill="#1d4ed8" font-weight="600">Jumper / Ammeter</text>
+                        <text x="660" y="122" text-anchor="middle" font-size="11" fill="#1d4ed8" font-weight="600">for I<tspan baseline-shift="sub" font-size="9">C</tspan></text>
 
                         <use href="#socket-black" x="720" y="80"/>
                         <text x="720" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">COM</text>
@@ -753,7 +834,7 @@
                         <line x1="705" y1="330" x2="705" y2="480" class="wire"/>
                         <circle cx="705" cy="480" r="5" fill="#0f172a"/>
 
-                        <!-- Voltage Measurement Terminals -->
+                        <!-- Voltage Measurement Terminals (Original Direct Board Wiring) -->
                         <line x1="630" y1="300" x2="630" y2="390" class="wire"/>
                         <circle cx="630" cy="300" r="5" fill="#0f172a"/>
                         <use href="#socket-red" x="630" y="390"/>
@@ -774,60 +855,123 @@
                         <text x="900" y="385" font-size="18" font-weight="bold" fill="#0f172a">-</text>
                         <text x="910" y="335" text-anchor="middle" font-size="24" font-weight="bold" fill="#1d4ed8">V<tspan baseline-shift="sub" font-size="16">CE</tspan></text>
 
-                        <!-- Particle Groups -->
-                        <g id="currentFlowGroupOn" class="hidden pointer-events-none">
-                            <circle class="electron" cx="0" cy="0">
-                                <animateMotion dur="3s" repeatCount="indefinite" path="M 170 80 L 170 240 L 250 240 L 340 300 L 420 300 L 520 300 L 550 300 L 610 300 L 670 300 L 705 330 L 705 480 L 80 480 L 80 80 L 170 80"/>
-                            </circle>
-                            <circle class="electron" cx="0" cy="0">
-                                <animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M 170 80 L 170 240 L 250 240 L 340 300 L 420 300 L 520 300 L 550 300 L 610 300 L 670 300 L 705 330 L 705 480 L 80 480 L 80 80 L 170 80"/>
-                            </circle>
-                            <circle class="electron" cx="0" cy="0">
-                                <animateMotion dur="3s" begin="-2s" repeatCount="indefinite" path="M 170 80 L 170 240 L 250 240 L 340 300 L 420 300 L 520 300 L 550 300 L 610 300 L 670 300 L 705 330 L 705 480 L 80 480 L 80 80 L 170 80"/>
-                            </circle>
-                            <circle class="electron" cx="0" cy="0">
-                                <animateMotion dur="2.8s" repeatCount="indefinite" path="M 180 80 L 600 80 L 720 80 L 800 80 L 800 160 L 800 240 L 800 270 L 705 270 L 705 330 L 705 480 L 80 480 L 80 80 L 180 80"/>
-                            </circle>
-                            <circle class="electron" cx="0" cy="0">
-                                <animateMotion dur="2.8s" begin="-0.9s" repeatCount="indefinite" path="M 180 80 L 600 80 L 720 80 L 800 80 L 800 160 L 800 240 L 800 270 L 705 270 L 705 330 L 705 480 L 80 480 L 80 80 L 180 80"/>
-                            </circle>
-                            <circle class="electron" cx="0" cy="0">
-                                <animateMotion dur="2.8s" begin="-1.8s" repeatCount="indefinite" path="M 180 80 L 600 80 L 720 80 L 800 80 L 800 160 L 800 240 L 800 270 L 705 270 L 705 330 L 705 480 L 80 480 L 80 80 L 180 80"/>
-                            </circle>
-                        </g>
-
-                        <g id="currentFlowGroupPulse" class="hidden pointer-events-none">
-                            <circle class="electron-pulse" cx="0" cy="0">
-                                <animateMotion dur="2.6s" repeatCount="indefinite" path="M 270 450 L 190 450 L 190 360 L 250 360 L 341 300 L 420 300 L 520 300 L 550 300 L 610 300 L 670 300 L 705 330 L 705 480 L 335 480 L 335 450 L 270 450"/>
-                            </circle>
-                            <circle class="electron-pulse" cx="0" cy="0">
-                                <animateMotion dur="2.6s" begin="-0.8s" repeatCount="indefinite" path="M 270 450 L 190 450 L 190 360 L 250 360 L 341 300 L 420 300 L 520 300 L 550 300 L 610 300 L 670 300 L 705 330 L 705 480 L 335 480 L 335 450 L 270 450"/>
-                            </circle>
-                            <circle class="electron-pulse-c" cx="0" cy="0">
-                                <animateMotion dur="2.8s" repeatCount="indefinite" path="M 180 80 L 600 80 L 720 80 L 800 80 L 800 160 L 800 240 L 800 270 L 705 270 L 705 330 L 705 480 L 80 480 L 80 80 L 180 80"/>
-                            </circle>
-                            <circle class="electron-pulse-c" cx="0" cy="0">
-                                <animateMotion dur="2.8s" begin="-1.4s" repeatCount="indefinite" path="M 180 80 L 600 80 L 720 80 L 800 80 L 800 160 L 800 240 L 800 270 L 705 270 L 705 330 L 705 480 L 80 480 L 80 80 L 180 80"/>
-                            </circle>
-                        </g>
-
-                        <!-- Hotspots -->
+                        <!-- Hotspots (Component Info) -->
                         <g id="hotspots">
-                            <rect x="220" y="180" width="165" height="205" class="hotspot" onclick="showInfo('inputSelect')" rx="8"/>
+                            <rect x="275" y="215" width="100" height="165" class="hotspot" onclick="showInfo('inputSelect')" rx="8"/>
                             <rect x="540" y="270" width="70" height="60" class="hotspot" onclick="showInfo('rb')"/>
                             <circle cx="690" cy="300" r="45" class="hotspot" onclick="showInfo('q1')"/>
                             <rect x="770" y="90" width="60" height="80" class="hotspot" onclick="showInfo('rled')"/>
                             <rect x="770" y="180" width="60" height="70" class="hotspot" onclick="showInfo('led')"/>
-                            <rect x="400" y="250" width="140" height="80" class="hotspot" onclick="showInfo('ib')"/>
-                            <rect x="580" y="40" width="160" height="70" class="hotspot" onclick="showInfo('ic')"/>
                             <rect x="580" y="360" width="80" height="110" class="hotspot" onclick="showInfo('vbe')"/>
                             <rect x="850" y="240" width="80" height="170" class="hotspot" onclick="showInfo('vce')"/>
                         </g>
+
+                        <!-- ================= INTERACTIVE JUMPER / ALLIGATOR WIRES LAYER (WITH LARGE TOUCH HITBOXES) ================= -->
+                        <g id="jumper-wires-layer">
+                            <!-- 1. +5V Alligator Wire: (80,80) -> (180,80) -->
+                            <g id="jwire-group-VCC" onclick="toggleJumper('VCC')" class="terminal-hit">
+                                <circle id="jpulse-VCC" cx="130" cy="80" r="14" fill="none" stroke="#dc2626" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-VCC" d="M 80 80 Q 130 42 180 80" class="jumper-unplugged"/>
+                                <g id="jclips-VCC" class="hidden pointer-events-none">
+                                    <use href="#clip-red" x="80" y="80"/>
+                                    <use href="#clip-red" x="180" y="80"/>
+                                </g>
+                                <rect x="92" y="54" width="76" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="#dc2626" stroke-width="1"/>
+                                <text x="130" y="66" text-anchor="middle" font-size="10" font-weight="bold" fill="#fca5a5">+5V JUMPER</text>
+                                <!-- Wide Invisible Touch/Click Hit Area -->
+                                <path d="M 80 80 Q 130 42 180 80" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
+                                <circle cx="80" cy="80" r="24" fill="transparent" pointer-events="all"/>
+                                <circle cx="180" cy="80" r="24" fill="transparent" pointer-events="all"/>
+                            </g>
+
+                            <!-- 2. GND Alligator Wire: (80,480) -> (170,480) -->
+                            <g id="jwire-group-GND" onclick="toggleJumper('GND')" class="terminal-hit">
+                                <circle id="jpulse-GND" cx="125" cy="480" r="14" fill="none" stroke="#334155" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-GND" d="M 80 480 Q 125 516 170 480" class="jumper-unplugged"/>
+                                <g id="jclips-GND" class="hidden pointer-events-none">
+                                    <use href="#clip-black" x="80" y="480"/>
+                                    <use href="#clip-black" x="170" y="480"/>
+                                </g>
+                                <rect x="86" y="492" width="78" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="#64748b" stroke-width="1"/>
+                                <text x="125" y="504" text-anchor="middle" font-size="10" font-weight="bold" fill="#e2e8f0">GND JUMPER</text>
+                                <!-- Wide Invisible Touch/Click Hit Area -->
+                                <path d="M 80 480 Q 125 516 170 480" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
+                                <circle cx="80" cy="480" r="24" fill="transparent" pointer-events="all"/>
+                                <circle cx="170" cy="480" r="24" fill="transparent" pointer-events="all"/>
+                            </g>
+
+                            <!-- 3. PULSE INPUT (+) Jumper Wire: (270,450) -> (250,360) -->
+                            <g id="jwire-group-PULSE" onclick="toggleJumper('PULSE')" class="terminal-hit">
+                                <circle id="jpulse-PULSE" cx="250" cy="360" r="14" fill="none" stroke="#9333ea" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-PULSE" d="M 270 450 C 210 445, 195 375, 250 360" class="jumper-unplugged"/>
+                                <g id="jclips-PULSE" class="hidden pointer-events-none">
+                                    <use href="#clip-purple" x="270" y="450"/>
+                                    <use href="#clip-purple" x="250" y="360"/>
+                                </g>
+                                <rect x="166" y="392" width="76" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="#a855f7" stroke-width="1"/>
+                                <text x="204" y="404" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e9d5ff">PULSE (+)</text>
+                                <!-- Wide Invisible Touch/Click Hit Area -->
+                                <path d="M 270 450 C 210 445, 195 375, 250 360" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
+                                <circle cx="270" cy="450" r="24" fill="transparent" pointer-events="all"/>
+                                <circle cx="250" cy="360" r="24" fill="transparent" pointer-events="all"/>
+                            </g>
+
+                            <!-- 4. PULSE GND (-) Jumper Wire: (335,450) -> (335,480) -->
+                            <g id="jwire-group-PULSE_GND" onclick="toggleJumper('PULSE_GND')" class="terminal-hit">
+                                <circle id="jpulse-PULSE_GND" cx="335" cy="465" r="14" fill="none" stroke="#334155" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-PULSE_GND" d="M 335 450 Q 355 465 335 480" class="jumper-unplugged"/>
+                                <g id="jclips-PULSE_GND" class="hidden pointer-events-none">
+                                    <use href="#clip-black" x="335" y="450"/>
+                                    <use href="#clip-black" x="335" y="480"/>
+                                </g>
+                                <rect x="358" y="456" width="76" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="#64748b" stroke-width="1"/>
+                                <text x="396" y="468" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">PULSE GND</text>
+                                <!-- Wide Invisible Touch/Click Hit Area -->
+                                <path d="M 335 450 Q 355 465 335 480" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
+                                <circle cx="335" cy="450" r="24" fill="transparent" pointer-events="all"/>
+                                <circle cx="335" cy="480" r="24" fill="transparent" pointer-events="all"/>
+                            </g>
+
+                            <!-- 5. IB Jumper Wire: (420,300) -> (520,300) -->
+                            <g id="jwire-group-IB" onclick="toggleJumper('IB')" class="terminal-hit">
+                                <circle id="jpulse-IB" cx="470" cy="300" r="14" fill="none" stroke="#2563eb" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-IB" d="M 420 300 Q 470 282 520 300" class="jumper-unplugged"/>
+                                <g id="jclips-IB" class="hidden pointer-events-none">
+                                    <use href="#clip-blue" x="420" y="300"/>
+                                    <use href="#clip-black" x="520" y="300"/>
+                                </g>
+                                <!-- Wide Invisible Touch/Click Hit Area -->
+                                <path d="M 420 300 Q 470 282 520 300" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
+                                <circle cx="420" cy="300" r="24" fill="transparent" pointer-events="all"/>
+                                <circle cx="520" cy="300" r="24" fill="transparent" pointer-events="all"/>
+                            </g>
+
+                            <!-- 6. IC Jumper Wire: (600,80) -> (720,80) -->
+                            <g id="jwire-group-IC" onclick="toggleJumper('IC')" class="terminal-hit">
+                                <circle id="jpulse-IC" cx="660" cy="80" r="14" fill="none" stroke="#dc2626" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-IC" d="M 600 80 Q 660 62 720 80" class="jumper-unplugged"/>
+                                <g id="jclips-IC" class="hidden pointer-events-none">
+                                    <use href="#clip-red" x="600" y="80"/>
+                                    <use href="#clip-black" x="720" y="80"/>
+                                </g>
+                                <!-- Wide Invisible Touch/Click Hit Area -->
+                                <path d="M 600 80 Q 660 62 720 80" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
+                                <circle cx="600" cy="80" r="24" fill="transparent" pointer-events="all"/>
+                                <circle cx="720" cy="80" r="24" fill="transparent" pointer-events="all"/>
+                            </g>
+                        </g>
+
+                        <!-- JS-Driven Cross-Platform Electron Particle Layer (Works on iOS, Android, PC) -->
+                        <g id="sim-particles-layer" class="pointer-events-none"></g>
                         
-                        <!-- Probes Drop Animation -->
+                        <!-- Probes Drop Animation & Natural Micro-Movement -->
                         <g id="active-probes" class="hidden pointer-events-none">
-                            <use href="#probe-red" id="probe-red-instance" class="probe-drop" x="0" y="0" />
-                            <use href="#probe-black" id="probe-black-instance" class="probe-drop" x="0" y="0" />
+                            <g id="probe-red-instance" class="probe-drop">
+                                <use href="#probe-red" class="probe-natural-red" x="0" y="0" />
+                            </g>
+                            <g id="probe-black-instance" class="probe-drop">
+                                <use href="#probe-black" class="probe-natural-black" x="0" y="0" />
+                            </g>
                         </g>
 
                     </svg>
@@ -1031,74 +1175,26 @@
 
                                 <!-- ================= SCHEMATIC MEASUREMENT ACTIVE FOCUS MARKER ================= -->
                                 <g id="sch-measure-marker" class="hidden pointer-events-none">
-                                    <!-- Animated Radar Ripple Ring 1 -->
                                     <circle id="sch-marker-ripple1" cx="0" cy="0" r="14" fill="none" stroke="#38bdf8" stroke-width="2.5" opacity="0.8">
                                         <animate attributeName="r" values="14;38" dur="1.5s" repeatCount="indefinite" />
                                         <animate attributeName="opacity" values="0.9;0" dur="1.5s" repeatCount="indefinite" />
                                     </circle>
-                                    <!-- Animated Radar Ripple Ring 2 -->
                                     <circle id="sch-marker-ripple2" cx="0" cy="0" r="14" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.6">
                                         <animate attributeName="r" values="14;38" begin="-0.75s" dur="1.5s" repeatCount="indefinite" />
                                         <animate attributeName="opacity" values="0.8;0" begin="-0.75s" dur="1.5s" repeatCount="indefinite" />
                                     </circle>
-                                    <!-- Main Concentric Ring with Pulse Glow -->
                                     <circle id="sch-marker-ring" cx="0" cy="0" r="17" fill="rgba(6, 182, 212, 0.22)" stroke="#22d3ee" stroke-width="3">
                                         <animate attributeName="stroke-width" values="2.5;4;2.5" dur="1.2s" repeatCount="indefinite" />
                                     </circle>
-                                    <!-- Center Reticle Point -->
                                     <circle id="sch-marker-dot" cx="0" cy="0" r="3.5" fill="#ffffff" />
-                                    <!-- Floating Telemetry Readout Badge -->
                                     <g id="sch-marker-tag" transform="translate(0, -28)">
                                         <rect id="sch-marker-tag-bg" x="-68" y="-12" width="136" height="23" rx="11.5" fill="#020617" stroke="#38bdf8" stroke-width="1.8" style="filter: drop-shadow(0 3px 10px rgba(0,0,0,0.85));"/>
                                         <text id="sch-marker-tag-text" x="0" y="3.5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="bold" fill="#38bdf8">MEASURING...</text>
                                     </g>
                                 </g>
 
-                                <!-- ================= SCHEMATIC PARTICLE FLOW GROUPS ================= -->
-                                <g id="schCurrentFlowGroupOn" class="hidden pointer-events-none">
-                                    <!-- Base Loop Current Particles (IB) -->
-                                    <circle class="electron" cx="0" cy="0">
-                                        <animateMotion dur="2.8s" repeatCount="indefinite" path="M 75 40 L 75 180 L 145 235 L 190 235 L 250 235 L 335 235 L 416 253 L 434 276 L 434 380 L 40 380 L 40 40 L 75 40"/>
-                                    </circle>
-                                    <circle class="electron" cx="0" cy="0">
-                                        <animateMotion dur="2.8s" begin="-0.9s" repeatCount="indefinite" path="M 75 40 L 75 180 L 145 235 L 190 235 L 250 235 L 335 235 L 416 253 L 434 276 L 434 380 L 40 380 L 40 40 L 75 40"/>
-                                    </circle>
-                                    <circle class="electron" cx="0" cy="0">
-                                        <animateMotion dur="2.8s" begin="-1.8s" repeatCount="indefinite" path="M 75 40 L 75 180 L 145 235 L 190 235 L 250 235 L 335 235 L 416 253 L 434 276 L 434 380 L 40 380 L 40 40 L 75 40"/>
-                                    </circle>
-
-                                    <!-- Collector Load Current Particles (IC) -->
-                                    <circle class="electron" cx="0" cy="0">
-                                        <animateMotion dur="2.6s" repeatCount="indefinite" path="M 434 40 L 434 380 L 40 380 L 40 40 L 434 40"/>
-                                    </circle>
-                                    <circle class="electron" cx="0" cy="0">
-                                        <animateMotion dur="2.6s" begin="-0.85s" repeatCount="indefinite" path="M 434 40 L 434 380 L 40 380 L 40 40 L 434 40"/>
-                                    </circle>
-                                    <circle class="electron" cx="0" cy="0">
-                                        <animateMotion dur="2.6s" begin="-1.7s" repeatCount="indefinite" path="M 434 40 L 434 380 L 40 380 L 40 40 L 434 40"/>
-                                    </circle>
-                                </g>
-
-                                <g id="schCurrentFlowGroupPulse" class="hidden pointer-events-none">
-                                    <!-- Base Loop Current Particles in Pulse Mode -->
-                                    <circle class="electron-pulse" cx="0" cy="0">
-                                        <animateMotion dur="2.5s" repeatCount="indefinite" path="M 75 290 L 145 235 L 190 235 L 250 235 L 335 235 L 416 253 L 434 276 L 434 380 L 75 380 L 75 290"/>
-                                    </circle>
-                                    <circle class="electron-pulse" cx="0" cy="0">
-                                        <animateMotion dur="2.5" begin="-0.8s" repeatCount="indefinite" path="M 75 290 L 145 235 L 190 235 L 250 235 L 335 235 L 416 253 L 434 276 L 434 380 L 75 380 L 75 290"/>
-                                    </circle>
-                                    <circle class="electron-pulse" cx="0" cy="0">
-                                        <animateMotion dur="2.5s" begin="-1.6s" repeatCount="indefinite" path="M 75 290 L 145 235 L 190 235 L 250 235 L 335 235 L 416 253 L 434 276 L 434 380 L 75 380 L 75 290"/>
-                                    </circle>
-
-                                    <!-- Collector Load Current Particles in Pulse Mode -->
-                                    <circle class="electron-pulse-c" cx="0" cy="0">
-                                        <animateMotion dur="2.6s" repeatCount="indefinite" path="M 434 40 L 434 380 L 40 380 L 40 40 L 434 40"/>
-                                    </circle>
-                                    <circle class="electron-pulse-c" cx="0" cy="0">
-                                        <animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" path="M 434 40 L 434 380 L 40 380 L 40 40 L 434 40"/>
-                                    </circle>
-                                </g>
+                                <!-- JS-Driven Cross-Platform Schematic Electron Particle Layer -->
+                                <g id="sch-particles-layer" class="pointer-events-none"></g>
                             </svg>
                         </div>
 
@@ -1330,11 +1426,11 @@
 
     <!-- Interactive Alert Toast / Message Box -->
     <div id="msgBox" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-750 rounded-2xl shadow-2xl max-w-sm w-full p-5 text-center ring-1 ring-white/10">
+        <div class="bg-slate-900 border border-slate-750 rounded-2xl shadow-2xl max-w-md w-full p-5 text-center ring-1 ring-white/10">
             <div id="msgIcon" class="text-4xl mb-3"></div>
             <h3 id="msgTitle" class="text-base font-bold text-white mb-2"></h3>
-            <p id="msgText" class="text-slate-300 text-xs mb-5 leading-relaxed"></p>
-            <button onclick="closeMsgBox()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-slate-950 py-2 rounded-xl font-bold text-xs transition">
+            <div id="msgText" class="text-slate-300 text-xs mb-5 leading-relaxed"></div>
+            <button onclick="closeMsgBox()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-slate-950 py-2.5 rounded-xl font-bold text-xs transition shadow-lg">
                 รับทราบ
             </button>
         </div>
@@ -1343,7 +1439,7 @@
     <script>
         let currentMode = 'off'; 
         let currentTab = 'learn';
-        let currentCircuitView = 'simulator'; // 'simulator' หรือ 'schematic'
+        let currentCircuitView = 'simulator';
         let pulseInterval;
         let pulseState = false; 
         let pulseFrequency = 1; 
@@ -1355,6 +1451,424 @@
         let isProbesConnected = false;
         let hasSeenMeasureTutorial = false;
 
+        // ================= JUMPER / ALLIGATOR WIRE STATE SYSTEM =================
+        const jumperConfig = [
+            { id: 'VCC',       label: '+5V',       desc: 'ต่อไฟเลี้ยงหลัก +5V เข้าวงจร',         color: '#dc2626' },
+            { id: 'GND',       label: 'GND',       desc: 'ต่อกราวด์ร่วม 0V ครบวงจร',           color: '#475569' },
+            { id: 'PULSE',     label: 'PULSE (+)', desc: 'ต่อขั้วบวกสัญญาณพัลส์ 0–5V เข้าสวิตช์', color: '#9333ea' },
+            { id: 'PULSE_GND', label: 'PULSE GND', desc: 'ต่อขั้วลบ (-) ของ PULSE INPUT ลง GND',  color: '#334155' },
+            { id: 'IB',        label: 'IB',        desc: 'ต่อจั๊มเปอร์วงจรกระแส Base (IB)',    color: '#2563eb' },
+            { id: 'IC',        label: 'IC',        desc: 'ต่อจั๊มเปอร์วงจรกระแส Collector (IC)', color: '#ea580c' }
+        ];
+
+        const jumperConnected = {
+            VCC: false,
+            GND: false,
+            PULSE: false,
+            PULSE_GND: false,
+            IB: false,
+            IC: false
+        };
+
+        // Determine required jumpers based on circuit mode (ON/OFF do not require PULSE leads)
+        function getRequiredJumpersForMode(mode = currentMode) {
+            if (mode === 'pulse') {
+                return ['VCC', 'GND', 'PULSE', 'PULSE_GND', 'IB', 'IC'];
+            }
+            return ['VCC', 'GND', 'IB', 'IC'];
+        }
+
+        function getMissingJumpers(excludeIds = [], mode = currentMode) {
+            const requiredIds = getRequiredJumpersForMode(mode);
+            return jumperConfig.filter(item =>
+                requiredIds.includes(item.id) &&
+                !excludeIds.includes(item.id) &&
+                !jumperConnected[item.id]
+            );
+        }
+
+        function areAllJumpersConnected(excludeIds = [], mode = currentMode) {
+            return getMissingJumpers(excludeIds, mode).length === 0;
+        }
+
+        function showMissingJumpersPopup(actionContextText = "เริ่มทำการทดลอง", excludeIds = [], mode = currentMode) {
+            const missing = getMissingJumpers(excludeIds, mode);
+            if (missing.length === 0) return false;
+
+            const listHtml = missing.map(m => `
+                <div class="flex items-center justify-between bg-slate-950/90 border border-red-500/30 px-3 py-1.5 rounded-lg">
+                    <span class="font-mono font-bold text-red-400"><i class="fas fa-xmark mr-1.5"></i>${m.label}</span>
+                    <span class="text-[11px] text-slate-300">${m.desc}</span>
+                </div>
+            `).join('');
+
+            showMsgBox(
+                "ยังต่อสายจั๊ม / ปากคีบไม่ครบ!",
+                `<div class="text-left space-y-2.5">
+                    <p class="text-slate-200 text-xs">ไม่สามารถ<strong>${actionContextText}</strong>ได้ เนื่องจากคุณลืมต่อสายจั๊ม (Jumper/Alligator) จำนวน <strong>${missing.length} จุด</strong> ดังนี้:</p>
+                    <div class="space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar pr-1">
+                        ${listHtml}
+                    </div>
+                    <p class="text-[11px] text-amber-300 bg-amber-950/50 border border-amber-500/30 p-2 rounded-lg">
+                        <i class="fas fa-hand-pointer mr-1"></i> แตะที่ <strong>ขั้วต่อบนแผงวงจร</strong> หรือกดปุ่มชื่อจุดบนแถบสายจั๊มด้านบนเพื่อต่อสายให้ครบครับ
+                    </p>
+                </div>`,
+                "warning"
+            );
+            return true;
+        }
+
+        function renderJumperUI() {
+            const container = document.getElementById('jumperChipsContainer');
+            const countText = document.getElementById('jumperCountText');
+            const requiredIds = getRequiredJumpersForMode(currentMode);
+            const connectedRequiredCount = requiredIds.filter(id => jumperConnected[id]).length;
+
+            if (countText) {
+                countText.innerText = `${connectedRequiredCount}/${requiredIds.length}`;
+                countText.className = connectedRequiredCount === requiredIds.length
+                    ? "font-mono text-emerald-400 font-bold"
+                    : "font-mono text-amber-300 font-bold";
+            }
+
+            if (container) {
+                container.innerHTML = jumperConfig.map(j => {
+                    const isConn = jumperConnected[j.id];
+                    const isOptionalInCurrentMode = !requiredIds.includes(j.id);
+                    const statusIcon = isConn
+                        ? '<i class="fas fa-check-circle text-emerald-400"></i>'
+                        : '<i class="far fa-circle text-slate-400"></i>';
+                    const activeClass = isConn
+                        ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200 shadow-sm'
+                        : (isOptionalInCurrentMode
+                            ? 'bg-slate-800/40 border-slate-700/60 text-slate-500 hover:border-purple-500/50 hover:text-slate-300'
+                            : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:border-cyan-500/60 hover:text-slate-200');
+                    return `
+                        <button onclick="toggleJumper('${j.id}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition flex items-center gap-1.5 ${activeClass}" title="${j.desc}">
+                            ${statusIcon}
+                            <span>${j.label}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // Update SVG Jumper Wires & Alligator Clips
+            jumperConfig.forEach(j => {
+                const isConn = jumperConnected[j.id];
+                const isRequired = requiredIds.includes(j.id);
+                const pulseEl = document.getElementById(`jpulse-${j.id}`);
+                const clipsEl = document.getElementById(`jclips-${j.id}`);
+                const pathEl = document.getElementById(`jpath-${j.id}`);
+
+                if (pulseEl) {
+                    if (isConn || !isRequired) pulseEl.classList.add('hidden');
+                    else pulseEl.classList.remove('hidden');
+                }
+                if (clipsEl) {
+                    if (isConn) clipsEl.classList.remove('hidden');
+                    else clipsEl.classList.add('hidden');
+                }
+
+                if (pathEl) {
+                    if (isConn) {
+                        pathEl.classList.remove('jumper-unplugged');
+                        pathEl.classList.add('jumper-lead');
+                        pathEl.setAttribute('stroke', j.color);
+                        pathEl.setAttribute('stroke-width', '5');
+                        pathEl.removeAttribute('stroke-dasharray');
+                    } else {
+                        pathEl.classList.remove('jumper-lead');
+                        pathEl.classList.add('jumper-unplugged');
+                        pathEl.removeAttribute('stroke');
+                        pathEl.removeAttribute('stroke-width');
+                    }
+                }
+            });
+
+            // Re-evaluate live circuit state whenever jumper wiring changes
+            refreshCircuitOperation();
+        }
+
+        function toggleJumper(id) {
+            jumperConnected[id] = !jumperConnected[id];
+
+            // If probes are currently measuring IB or IC and the user re-connects that jumper, stop probing
+            if (isProbesConnected) {
+                if ((currentSelectedTarget === 'IB' && jumperConnected.IB) ||
+                    (currentSelectedTarget === 'IC' && jumperConnected.IC)) {
+                    isProbesConnected = false;
+                    hideAllMeterGuides();
+                    const display = document.getElementById('meterDisplay');
+                    const bar = document.getElementById('meterBar');
+                    const feedback = document.getElementById('measureFeedback');
+                    if (display) display.innerText = "0.00";
+                    if (bar) bar.style.width = "0%";
+                    if (feedback) feedback.classList.add('hidden');
+                } else {
+                    // Check if essential jumpers for current measurement are still valid
+                    const excluded = (currentSelectedTarget === 'IB' || currentSelectedTarget === 'IC') ? [currentSelectedTarget] : [];
+                    if (!areAllJumpersConnected(excluded)) {
+                        isProbesConnected = false;
+                        hideAllMeterGuides();
+                        const display = document.getElementById('meterDisplay');
+                        const bar = document.getElementById('meterBar');
+                        if (display) display.innerText = "0.00";
+                        if (bar) bar.style.width = "0%";
+                    } else {
+                        performMeasurement(true);
+                    }
+                }
+            }
+            renderJumperUI();
+        }
+
+        function connectAllJumpers() {
+            jumperConfig.forEach(j => { jumperConnected[j.id] = true; });
+            if (isProbesConnected && (currentSelectedTarget === 'IB' || currentSelectedTarget === 'IC')) {
+                isProbesConnected = false;
+                hideAllMeterGuides();
+                const display = document.getElementById('meterDisplay');
+                const bar = document.getElementById('meterBar');
+                const feedback = document.getElementById('measureFeedback');
+                if (display) display.innerText = "0.00";
+                if (bar) bar.style.width = "0%";
+                if (feedback) feedback.classList.add('hidden');
+            }
+            renderJumperUI();
+        }
+
+        function disconnectAllJumpers() {
+            jumperConfig.forEach(j => { jumperConnected[j.id] = false; });
+            isProbesConnected = false;
+            hideAllMeterGuides();
+            const display = document.getElementById('meterDisplay');
+            const bar = document.getElementById('meterBar');
+            const feedback = document.getElementById('measureFeedback');
+            if (display) display.innerText = "0.00";
+            if (bar) bar.style.width = "0%";
+            if (feedback) feedback.classList.add('hidden');
+            renderJumperUI();
+        }
+
+        function isCircuitCompleteForFlow() {
+            // Normal operation requires all 6 jumpers; if measuring IB or IC in series with ammeter probes, the ammeter bridges that gap!
+            const bridgedByAmmeter = (isProbesConnected && (currentSelectedTarget === 'IB' || currentSelectedTarget === 'IC'))
+                ? [currentSelectedTarget]
+                : [];
+            return areAllJumpersConnected(bridgedByAmmeter);
+        }
+
+        function refreshCircuitOperation() {
+            const allReady = isCircuitCompleteForFlow();
+            const requiredIds = getRequiredJumpersForMode(currentMode);
+            if (!allReady) {
+                setCircuitState(false);
+                const excluded = (isProbesConnected && (currentSelectedTarget === 'IB' || currentSelectedTarget === 'IC')) ? [currentSelectedTarget] : [];
+                const missingCount = getMissingJumpers(excluded, currentMode).length;
+                updateStatusPanel(
+                    `รอต่อสายจั๊ม (ขาด ${missingCount} จุด)`,
+                    `กรุณาต่อสายจั๊มให้ครบทั้ง ${requiredIds.length} จุดสำหรับโหมดนี้ก่อนเริ่มทดลอง`,
+                    "text-amber-400",
+                    "bg-amber-950/40",
+                    "border-amber-500/30"
+                );
+                updateLiveBadge(`ยังไม่ต่อสาย (${requiredIds.length - missingCount}/${requiredIds.length})`, "amber");
+                return;
+            }
+
+            if (currentMode === 'off') {
+                setCircuitState(false);
+                updateStatusPanel("CUT-OFF (OFF)", "ไม่มีกระแส Base → Transistor ไม่นำกระแส → LED ดับ", "text-red-400", "bg-red-950/40", "border-red-500/30");
+                updateLiveBadge("Cut-off (OFF)", "red");
+            } else if (currentMode === 'on') {
+                setCircuitState(true);
+                updateStatusPanel("SATURATION (ON)", "มีกระแส Base → Q1 นำกระแส → กระแส IC ไหล → LED ติด", "text-emerald-400", "bg-emerald-950/40", "border-emerald-500/30");
+                updateLiveBadge("Saturation (ON)", "emerald");
+            } else if (currentMode === 'pulse') {
+                setCircuitState(pulseState);
+                updateStatusPanel("SWITCHING (PULSE)", "สัญญาณพัลส์ควบคุมการสวิตช์ความเร็วสูง", "text-purple-400", "bg-purple-950/40", "border-purple-500/30");
+                updateLiveBadge("Pulse Switching", "purple");
+            }
+        }
+
+        // ================= CROSS-PLATFORM JS PARTICLE ENGINE (iOS / Android / PC) =================
+        const simBasePathOn = [
+            { x: 80, y: 80 }, { x: 170, y: 80 }, { x: 170, y: 240 }, { x: 250, y: 240 },
+            { x: 341, y: 300 }, { x: 420, y: 300 }, { x: 520, y: 300 }, { x: 550, y: 300 },
+            { x: 610, y: 300 }, { x: 675, y: 300 }, { x: 705, y: 330 }, { x: 705, y: 480 },
+            { x: 80, y: 480 }, { x: 80, y: 80 }
+        ];
+        const simBasePathPulse = [
+            { x: 270, y: 450 }, { x: 250, y: 360 }, { x: 341, y: 300 }, { x: 420, y: 300 },
+            { x: 520, y: 300 }, { x: 550, y: 300 }, { x: 610, y: 300 }, { x: 675, y: 300 },
+            { x: 705, y: 330 }, { x: 705, y: 480 }, { x: 335, y: 480 }, { x: 335, y: 450 },
+            { x: 270, y: 450 }
+        ];
+        const simCollectorPath = [
+            { x: 80, y: 80 }, { x: 180, y: 80 }, { x: 600, y: 80 }, { x: 720, y: 80 },
+            { x: 800, y: 80 }, { x: 800, y: 160 }, { x: 800, y: 240 }, { x: 800, y: 270 },
+            { x: 705, y: 270 }, { x: 705, y: 330 }, { x: 705, y: 480 }, { x: 80, y: 480 },
+            { x: 80, y: 80 }
+        ];
+
+        const schBasePathOn = [
+            { x: 75, y: 40 }, { x: 75, y: 180 }, { x: 145, y: 235 }, { x: 190, y: 235 },
+            { x: 250, y: 235 }, { x: 335, y: 235 }, { x: 416, y: 253 }, { x: 434, y: 276 },
+            { x: 434, y: 380 }, { x: 40, y: 380 }, { x: 40, y: 40 }, { x: 75, y: 40 }
+        ];
+        const schBasePathPulse = [
+            { x: 75, y: 290 }, { x: 145, y: 235 }, { x: 190, y: 235 }, { x: 250, y: 235 },
+            { x: 335, y: 235 }, { x: 416, y: 253 }, { x: 434, y: 276 }, { x: 434, y: 380 },
+            { x: 75, y: 380 }, { x: 75, y: 290 }
+        ];
+        const schCollectorPath = [
+            { x: 434, y: 40 }, { x: 434, y: 380 }, { x: 40, y: 380 }, { x: 40, y: 40 },
+            { x: 434, y: 40 }
+        ];
+
+        function precomputePolyline(points) {
+            const segments = [];
+            let totalLength = 0;
+            for (let i = 0; i < points.length - 1; i++) {
+                const dx = points[i + 1].x - points[i].x;
+                const dy = points[i + 1].y - points[i].y;
+                const len = Math.hypot(dx, dy);
+                if (len > 0) {
+                    segments.push({
+                        x1: points[i].x,
+                        y1: points[i].y,
+                        dx,
+                        dy,
+                        len,
+                        startDist: totalLength
+                    });
+                    totalLength += len;
+                }
+            }
+            return { segments, totalLength };
+        }
+
+        function getPointAtProgress(polyData, progress) {
+            const p = ((progress % 1) + 1) % 1;
+            const targetDist = p * polyData.totalLength;
+            const segs = polyData.segments;
+            for (let i = 0; i < segs.length; i++) {
+                const s = segs[i];
+                if (targetDist <= s.startDist + s.len || i === segs.length - 1) {
+                    const localT = Math.min(1, Math.max(0, (targetDist - s.startDist) / s.len));
+                    return {
+                        x: s.x1 + s.dx * localT,
+                        y: s.y1 + s.dy * localT
+                    };
+                }
+            }
+            return { x: 0, y: 0 };
+        }
+
+        const cachedPaths = {
+            simBaseOn: precomputePolyline(simBasePathOn),
+            simBasePulse: precomputePolyline(simBasePathPulse),
+            simCollector: precomputePolyline(simCollectorPath),
+            schBaseOn: precomputePolyline(schBasePathOn),
+            schBasePulse: precomputePolyline(schBasePathPulse),
+            schCollector: precomputePolyline(schCollectorPath)
+        };
+
+        let isCircuitFlowing = false;
+        let particlePhase = 0;
+        let lastFrameTime = 0;
+        const simParticleNodes = [];
+        const schParticleNodes = [];
+
+        function initParticleNodes() {
+            const SVG_NS = "http://www.w3.org/2000/svg";
+            const simLayer = document.getElementById('sim-particles-layer');
+            const schLayer = document.getElementById('sch-particles-layer');
+
+            const createSet = (layer, baseCount, collectorCount, radius) => {
+                const list = [];
+                if (!layer) return list;
+                layer.innerHTML = '';
+                for (let i = 0; i < baseCount; i++) {
+                    const g = document.createElementNS(SVG_NS, 'g');
+                    const outer = document.createElementNS(SVG_NS, 'circle');
+                    outer.setAttribute('r', radius);
+                    const core = document.createElementNS(SVG_NS, 'circle');
+                    core.setAttribute('r', (radius * 0.42).toFixed(1));
+                    core.setAttribute('fill', '#ffffff');
+                    g.appendChild(outer);
+                    g.appendChild(core);
+                    layer.appendChild(g);
+                    list.push({ group: g, outer, type: 'base', offset: i / baseCount });
+                }
+                for (let i = 0; i < collectorCount; i++) {
+                    const g = document.createElementNS(SVG_NS, 'g');
+                    const outer = document.createElementNS(SVG_NS, 'circle');
+                    outer.setAttribute('r', (radius + 0.8).toFixed(1));
+                    const core = document.createElementNS(SVG_NS, 'circle');
+                    core.setAttribute('r', (radius * 0.45).toFixed(1));
+                    core.setAttribute('fill', '#ffffff');
+                    g.appendChild(outer);
+                    g.appendChild(core);
+                    layer.appendChild(g);
+                    list.push({ group: g, outer, type: 'collector', offset: i / collectorCount });
+                }
+                return list;
+            };
+
+            simParticleNodes.push(...createSet(simLayer, 4, 5, 6));
+            schParticleNodes.push(...createSet(schLayer, 4, 5, 5.2));
+        }
+
+        function animateParticlesLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            const simLayer = document.getElementById('sim-particles-layer');
+            const schLayer = document.getElementById('sch-particles-layer');
+
+            if (isCircuitFlowing && isCircuitCompleteForFlow()) {
+                if (simLayer) simLayer.style.display = 'inline';
+                if (schLayer) schLayer.style.display = 'inline';
+
+                particlePhase = (particlePhase + dt * 0.36) % 1;
+                const isPulse = (currentMode === 'pulse');
+
+                const simBPath = isPulse ? cachedPaths.simBasePulse : cachedPaths.simBaseOn;
+                const schBPath = isPulse ? cachedPaths.schBasePulse : cachedPaths.schBaseOn;
+
+                simParticleNodes.forEach(p => {
+                    const isBase = (p.type === 'base');
+                    const poly = isBase ? simBPath : cachedPaths.simCollector;
+                    const pt = getPointAtProgress(poly, particlePhase + p.offset);
+                    p.group.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+                    if (isPulse) {
+                        p.outer.setAttribute('fill', isBase ? '#a855f7' : '#f59e0b');
+                    } else {
+                        p.outer.setAttribute('fill', isBase ? '#0284c7' : '#ef4444');
+                    }
+                });
+
+                schParticleNodes.forEach(p => {
+                    const isBase = (p.type === 'base');
+                    const poly = isBase ? schBPath : cachedPaths.schCollector;
+                    const pt = getPointAtProgress(poly, particlePhase + p.offset);
+                    p.group.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+                    if (isPulse) {
+                        p.outer.setAttribute('fill', isBase ? '#c084fc' : '#fbbf24');
+                    } else {
+                        p.outer.setAttribute('fill', isBase ? '#38bdf8' : '#ef4444');
+                    }
+                });
+            } else {
+                if (simLayer) simLayer.style.display = 'none';
+                if (schLayer) schLayer.style.display = 'none';
+            }
+
+            requestAnimationFrame(animateParticlesLoop);
+        }
+
         const tutorialData = {
             learn: {
                 title: "คำแนะนำ: 1. เรียนรู้ & จำลองสภาวะ",
@@ -1365,13 +1879,13 @@
                 steps: [
                     {
                         num: "1",
-                        title: "คลิกสำรวจอุปกรณ์บนบอร์ด",
-                        desc: "คลิกที่ <strong>กรอบสี่เหลี่ยมประสีฟ้า</strong> บนแผงวงจร (เช่น $R_B, Q_1, R_{LED}$, หลอด LED หรือจุดวัดต่างๆ) เพื่อเรียนรู้โครงสร้างหน้าที่และสูตรคำนวณ"
+                        title: "ต่อสายจั๊มและปากคีบให้ครบ 6 จุด",
+                        desc: "แตะที่ขั้วต่อบนบอร์ด (<strong>+5V, GND, PULSE (+), PULSE GND, IB, IC</strong>) หรือเลือกจากแถบด้านบนเพื่อเชื่อมวงจรให้สมบูรณ์"
                     },
                     {
                         num: "2",
                         title: "ทดลองสลับสวิตช์ INPUT SELECT",
-                        desc: "เลือกสภาวะอินพุตระหว่าง <strong>OFF (0V)</strong>, <strong>ON (5V)</strong> หรือ <strong>PULSE (สัญญาณพัลส์)</strong> เพื่อสังเกตการเปิด-ปิดวงจรและหลอดไฟ LED"
+                        desc: "เลือกสภาวะอินพุตระหว่าง <strong>OFF (0V)</strong>, <strong>ON (5V)</strong> หรือ <strong>PULSE (สัญญาณพัลส์)</strong> เพื่อสังเกตการไหลของอิเล็กตรอนและหลอด LED"
                     },
                     {
                         num: "3",
@@ -1389,23 +1903,23 @@
                 steps: [
                     {
                         num: "1",
-                        title: "เลือกโหมดของเครื่องวัดให้ถูกต้อง",
-                        desc: "เลือก <strong>DC Voltage (V)</strong> สำหรับวัดแรงดัน หรือ <strong>DC Current (mA)</strong> สำหรับวัดกระแสไฟฟ้า"
+                        title: "หลักการวัดกระแส (IB, IC) แบบอนุกรม",
+                        desc: "ต้อง <strong>ปลดสายจั๊มเปอร์ที่จุดวัดนั้นออกก่อน</strong> (เช่น ปลดสาย IB ก่อนวัด IB) มิฉะนั้นจะวัดค่าไม่ได้และระบบจะแจ้งเตือน"
                     },
                     {
                         num: "2",
-                        title: "เลือกตำแหน่งทดสอบ (Test Point)",
-                        desc: "เลือกตำแหน่งที่ต้องการวัด เช่น $V_{BE}, V_{CE}$ หรือ $I_B, I_C$ ให้สอดคล้องกับโหมดมิเตอร์ที่ตั้งไว้"
+                        title: "หลักการวัดแรงดัน (VBE, VCE) แบบขนาน",
+                        desc: "ต้องต่อสายจั๊มครบทุกจุด (6/6) แล้วเลือกโหมด <strong>DC Voltage (V)</strong> เพื่อวัดแรงดันตกคร่อม"
                     },
                     {
                         num: "3",
                         title: "กดปุ่ม 'นำหัวโพรบไปจิ้มวัดค่า'",
-                        desc: "ระบบจะจำลองการนำหัวโพรบไปแตะที่จุดวัดเสมือนจริง และแสดงค่าตัวเลขบนหน้าปัดมัลติมิเตอร์ LCD"
+                        desc: "ระบบจะนำหัวโพรบไปแตะที่จุดวัดเสมือนจริง และแสดงค่าตัวเลขบนหน้าปัดมัลติมิเตอร์ LCD"
                     },
                     {
                         num: "4",
                         title: "บันทึกผลและตรวจคำตอบ",
-                        desc: "นำค่าที่วัดได้ทั้งสภาวะ OFF และ ON มากรอกลงใน <strong>ตารางบันทึกผล</strong> แล้วกดปุ่ม <strong>'ตรวจคำตอบการทดลอง'</strong> เพื่อดูเฉลยทางทฤษฎี"
+                        desc: "นำค่าที่วัดได้ทั้งสภาวะ OFF และ ON มากรอกลงใน <strong>ตารางบันทึกผล</strong> แล้วกดปุ่ม <strong>'ตรวจคำตอบการทดลอง'</strong>"
                     }
                 ]
             }
@@ -1490,20 +2004,6 @@
                 func: "เป็นโหลด (Load) ของวงจรเพื่อแสดงผลการนำกระแสของทรานซิสเตอร์",
                 data: ["เมื่อ Q1 ทำงานในสภาวะ Saturation หลอด LED จะสว่าง"]
             },
-            ib: {
-                title: "จุดวัดกระแส IB (Base Current)",
-                symbol: `<circle cx="50" cy="50" r="30" fill="none" stroke="#2563eb" stroke-width="4"/><text x="50" y="60" text-anchor="middle" font-size="24" font-weight="bold" fill="#2563eb">A</text>`,
-                func: "ตำแหน่งสำหรับแทรกแอมมิเตอร์เพื่อวัดกระแสที่ไหลเข้าขา Base",
-                data: ["Cut-off: IB ≈ 0 mA", "Saturation: IB ≈ 0.9 mA"],
-                warning: "ต้องถอดสายจั๊มเปอร์ออกก่อน แล้วนำแอมมิเตอร์มาต่อ <b>อนุกรม</b>"
-            },
-            ic: {
-                title: "จุดวัดกระแส IC (Collector Current)",
-                symbol: `<circle cx="50" cy="50" r="30" fill="none" stroke="#dc2626" stroke-width="4"/><text x="50" y="60" text-anchor="middle" font-size="24" font-weight="bold" fill="#dc2626">A</text>`,
-                func: "ตำแหน่งสำหรับแทรกแอมมิเตอร์เพื่อวัดกระแสโหลดหลักที่ไหลเข้าขา Collector",
-                data: ["Cut-off: IC ≈ 0 mA", "Saturation: IC ≈ 8-10 mA"],
-                warning: "ต้องถอดสายจั๊มเปอร์ออกก่อน แล้วนำแอมมิเตอร์มาต่อ <b>อนุกรม</b>"
-            },
             vbe: {
                 title: "จุดวัดแรงดัน VBE (Base-Emitter Voltage)",
                 symbol: `<circle cx="50" cy="50" r="30" fill="none" stroke="#059669" stroke-width="4"/><text x="50" y="60" text-anchor="middle" font-size="24" font-weight="bold" fill="#059669">V</text>`,
@@ -1522,8 +2022,11 @@
 
         window.onload = function() {
             initChart();
-            changeMode('off');
+            initParticleNodes();
+            renderJumperUI();
+            changeMode('off', true);
             renderQuiz();
+            requestAnimationFrame(animateParticlesLoop);
             
             const formModal = document.getElementById('googleFormModal');
             if(formModal) {
@@ -1532,7 +2035,6 @@
             }
         };
 
-        // ฟังก์ชันสลับมุมมองระหว่าง ชุดทดลองจำลอง (Simulator) และ แผนผังวงจร (Schematic)
         function switchCircuitView(viewType) {
             currentCircuitView = viewType;
             const circuitSvg = document.getElementById('circuitSvg');
@@ -1602,6 +2104,9 @@
             } else if (color === 'purple') {
                 badge.className = "flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/30 text-xs md:text-sm font-semibold shrink-0 shadow-sm";
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-purple-400 animate-ping"></span><span id="badgeStateText">${text}</span>`;
+            } else if (color === 'amber') {
+                badge.className = "flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 border border-amber-500/40 text-xs md:text-sm font-semibold shrink-0 shadow-sm";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span><span id="badgeStateText">${text}</span>`;
             }
         }
 
@@ -1630,7 +2135,17 @@
             document.getElementById('msgBox').classList.remove('flex');
         }
 
-        function changeMode(mode) {
+        function changeMode(mode, isInitial = false) {
+            // Check only the jumpers required for the target mode (ON/OFF do not require PULSE leads)
+            if (!isInitial && mode !== 'off' && !areAllJumpersConnected([], mode)) {
+                // Revert radio button UI back to currentMode
+                document.querySelectorAll('input[name="inputMode"]').forEach(input => {
+                    input.checked = (input.value === currentMode);
+                });
+                showMissingJumpersPopup(`เปลี่ยนสถานะอินพุตเป็น ${mode.toUpperCase()}`, [], mode);
+                return;
+            }
+
             currentMode = mode;
             clearInterval(pulseInterval); 
             
@@ -1660,18 +2175,14 @@
                 if(toggleArm) { toggleArm.setAttribute('x2', '285'); toggleArm.setAttribute('y2', '300'); }
                 if(toggleArmInner) { toggleArmInner.setAttribute('x2', '285'); toggleArmInner.setAttribute('y2', '300'); }
                 if(schSwitchArm) { schSwitchArm.setAttribute('x2', '82'); schSwitchArm.setAttribute('y2', '235'); }
-                setCircuitState(false);
-                updateStatusPanel("CUT-OFF (OFF)", "ไม่มีกระแส Base → Transistor ไม่นำกระแส → LED ดับ", "text-red-400", "bg-red-950/40", "border-red-500/30");
-                updateLiveBadge("Cut-off (OFF)", "red");
+                renderJumperUI();
                 
             } else if (mode === 'on') {
                 if(toggleArm) { toggleArm.setAttribute('x2', '290'); toggleArm.setAttribute('y2', '250'); }
                 if(toggleArmInner) { toggleArmInner.setAttribute('x2', '290'); toggleArmInner.setAttribute('y2', '250'); }
                 if(schSwitchArm) { schSwitchArm.setAttribute('x2', '82'); schSwitchArm.setAttribute('y2', '180'); }
-                setCircuitState(true);
-                updateStatusPanel("SATURATION (ON)", "มีกระแส Base → Q1 นำกระแส → กระแส IC ไหล → LED ติด", "text-emerald-400", "bg-emerald-950/40", "border-emerald-500/30");
                 closeGraphModal();
-                updateLiveBadge("Saturation (ON)", "emerald");
+                renderJumperUI();
                 
             } else if (mode === 'pulse') {
                 if(toggleArm) { toggleArm.setAttribute('x2', '290'); toggleArm.setAttribute('y2', '350'); }
@@ -1680,6 +2191,7 @@
                 if(pulseControls) pulseControls.classList.remove('hidden');
                 
                 pulseState = false;
+                renderJumperUI();
                 startPulse();
                 updateLiveBadge("Pulse Switching", "purple");
                 setTimeout(() => openGraphModal(), 250);
@@ -1691,29 +2203,16 @@
         }
 
         function setCircuitState(isOn) {
-            const flowGroupOn = document.getElementById('currentFlowGroupOn');
-            const flowGroupPulse = document.getElementById('currentFlowGroupPulse');
-            const schFlowGroupOn = document.getElementById('schCurrentFlowGroupOn');
-            const schFlowGroupPulse = document.getElementById('schCurrentFlowGroupPulse');
+            const actualOn = isOn && isCircuitCompleteForFlow();
+            isCircuitFlowing = actualOn;
+
             const ledDome = document.getElementById('led-dome');
             const ledRays = document.getElementById('led-rays');
             const schLedBody = document.getElementById('sch-led-body');
             const schLedRays = document.getElementById('sch-led-rays');
             const q1ActiveBadge = document.getElementById('q1ActiveBadge');
             
-            if (isOn) {
-                if (currentMode === 'pulse') {
-                    if (flowGroupPulse) flowGroupPulse.classList.remove('hidden');
-                    if (flowGroupOn) flowGroupOn.classList.add('hidden');
-                    if (schFlowGroupPulse) schFlowGroupPulse.classList.remove('hidden');
-                    if (schFlowGroupOn) schFlowGroupOn.classList.add('hidden');
-                } else {
-                    if (flowGroupOn) flowGroupOn.classList.remove('hidden');
-                    if (flowGroupPulse) flowGroupPulse.classList.add('hidden');
-                    if (schFlowGroupOn) schFlowGroupOn.classList.remove('hidden');
-                    if (schFlowGroupPulse) schFlowGroupPulse.classList.add('hidden');
-                }
-
+            if (actualOn) {
                 if(ledDome) ledDome.classList.replace('led-off', 'led-on');
                 if(ledRays) ledRays.classList.remove('hidden');
 
@@ -1730,11 +2229,6 @@
                 if(q1ActiveBadge) { q1ActiveBadge.innerText = "Saturation"; q1ActiveBadge.className = "px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-400 font-bold"; }
                 
             } else {
-                if (flowGroupOn) flowGroupOn.classList.add('hidden');
-                if (flowGroupPulse) flowGroupPulse.classList.add('hidden');
-                if (schFlowGroupOn) schFlowGroupOn.classList.add('hidden');
-                if (schFlowGroupPulse) schFlowGroupPulse.classList.add('hidden');
-
                 if(ledDome) ledDome.classList.replace('led-on', 'led-off');
                 if(ledRays) ledRays.classList.add('hidden');
 
@@ -1822,10 +2316,16 @@
 
         function startPulse() {
             const speedMs = 1000 / pulseFrequency;
-            updateStatusPanel("SWITCHING (PULSE)", "สัญญาณพัลส์ควบคุมการสวิตช์ความเร็วสูง", "text-purple-400", "bg-purple-950/40", "border-purple-500/30");
+            if (isCircuitCompleteForFlow()) {
+                updateStatusPanel("SWITCHING (PULSE)", "สัญญาณพัลส์ควบคุมการสวิตช์ความเร็วสูง", "text-purple-400", "bg-purple-950/40", "border-purple-500/30");
+            }
             
             pulseInterval = setInterval(() => {
                 if(isPulsePaused) return; 
+                if(!isCircuitCompleteForFlow()) {
+                    setCircuitState(false);
+                    return;
+                }
 
                 pulseState = !pulseState;
                 setCircuitState(pulseState);
@@ -1954,12 +2454,8 @@
 
         function hideAllMeterGuides() {
             const probes = document.getElementById('active-probes');
-            const ibJump = document.getElementById('wire-ib-jumper');
-            const icJump = document.getElementById('wire-ic-jumper');
             const schMarker = document.getElementById('sch-measure-marker');
             if(probes) probes.classList.add('hidden');
-            if(ibJump) ibJump.style.opacity = '1';
-            if(icJump) icJump.style.opacity = '1';
             if(schMarker) schMarker.classList.add('hidden');
         }
 
@@ -2016,6 +2512,7 @@
             }
             if (!target) return;
 
+            // 1. Check Mode vs Target mismatch first
             if (measurementMode === 'voltage' && (target === 'IB' || target === 'IC')) {
                 isProbesConnected = false;
                 hideAllMeterGuides();
@@ -2030,7 +2527,7 @@
                             <div class="bg-red-950/60 border border-red-500/40 p-2.5 rounded-lg text-red-200 text-xs">
                                 <strong><i class="fas fa-circle-info mr-1"></i> วิธีแก้ไขที่ถูกต้อง:</strong><br>
                                 1. ปรับโหมดเป็น <strong>DC Current (mA)</strong><br>
-                                2. แอมมิเตอร์ต้องต่อแบบ <strong>อนุกรม (Series)</strong>
+                                2. ปลดสายจั๊มเปอร์ <strong>${target}</strong> แล้วต่อแอมมิเตอร์แบบ <strong>อนุกรม (Series)</strong>
                             </div>
                         </div>`,
                         "error"
@@ -2062,8 +2559,54 @@
                 return;
             }
 
+            // 2. Realistic Ammeter Series Rule for IB and IC:
+            // Must UNPLUG the jumper at IB (when measuring IB) or IC (when measuring IC) first!
+            if (target === 'IB' || target === 'IC') {
+                if (jumperConnected[target]) {
+                    isProbesConnected = false;
+                    hideAllMeterGuides();
+                    if(display) display.innerText = "0.00";
+                    if(meterBar) meterBar.style.width = "0%";
+                    if(feedback) feedback.classList.add('hidden');
+                    if (!isAuto) {
+                        showMsgBox(
+                            `วัดผิดวิธี! ยังไม่ได้ปลดสายจั๊มเปอร์ ${target}`,
+                            `<div class="space-y-2.5 text-left">
+                                <p class="text-slate-200 text-xs">ขณะนี้<strong>สายจั๊มเปอร์ ${target} ยังเสียบต่ออยู่</strong> ทำให้กระแสไหลลัดผ่านสายจั๊มเปอร์แทนที่จะไหลผ่านแอมมิเตอร์</p>
+                                <div class="bg-red-950/60 border border-red-500/40 p-2.5 rounded-lg text-red-200 text-xs space-y-1">
+                                    <strong><i class="fas fa-triangle-exclamation mr-1"></i> ขั้นตอนที่ถูกต้องในการวัดกระแส ${target}:</strong>
+                                    <p>1. กดแตะที่สายจั๊มเปอร์ <strong>${target}</strong> บนแผงวงจร (หรือกดปุ่ม <strong>${target}</strong> ด้านบน) เพื่อ <strong>ปลดสายจั๊มเปอร์ออกก่อน</strong></p>
+                                    <p>2. จากนั้นจึงกดปุ่ม <strong>"นำหัวโพรบไปจิ้มวัดค่า"</strong> เพื่อต่อแอมมิเตอร์แทรกแบบอนุกรมครับ</p>
+                                </div>
+                            </div>`,
+                            "error"
+                        );
+                    }
+                    return;
+                }
+
+                // Check that all OTHER jumpers besides the measured series point are connected
+                if (!areAllJumpersConnected([target])) {
+                    isProbesConnected = false;
+                    hideAllMeterGuides();
+                    if (!isAuto) {
+                        showMissingJumpersPopup(`วัดกระแส ${target}`, [target]);
+                    }
+                    return;
+                }
+            } else {
+                // Measuring Voltage (VBE or VCE): All 6 jumpers must be connected!
+                if (!areAllJumpersConnected()) {
+                    isProbesConnected = false;
+                    hideAllMeterGuides();
+                    if (!isAuto) {
+                        showMissingJumpersPopup(`วัดแรงดัน ${target}`);
+                    }
+                    return;
+                }
+            }
+
             isProbesConnected = true;
-            hideAllMeterGuides();
             
             if (target) {
                 const coords = probeCoords[target];
@@ -2072,23 +2615,25 @@
                 const probeBlack = document.getElementById('probe-black-instance');
                 
                 if(probesGroup) probesGroup.classList.remove('hidden');
-                if(probeRed) probeRed.setAttribute('transform', `translate(${coords.rx}, ${coords.ry - 40})`);
-                if(probeBlack) probeBlack.setAttribute('transform', `translate(${coords.bx}, ${coords.by - 40})`);
-                
-                setTimeout(() => {
+
+                if (!isAuto) {
+                    // Initial drop-in animation only when manually placing probes
+                    if(probeRed) probeRed.setAttribute('transform', `translate(${coords.rx}, ${coords.ry - 40})`);
+                    if(probeBlack) probeBlack.setAttribute('transform', `translate(${coords.bx}, ${coords.by - 40})`);
+                    
+                    setTimeout(() => {
+                        if(probeRed) probeRed.setAttribute('transform', `translate(${coords.rx}, ${coords.ry})`);
+                        if(probeBlack) probeBlack.setAttribute('transform', `translate(${coords.bx}, ${coords.by})`);
+                    }, 30);
+                } else {
+                    // During live PULSE updates, keep probes steadily seated on the test terminals without jumping
                     if(probeRed) probeRed.setAttribute('transform', `translate(${coords.rx}, ${coords.ry})`);
                     if(probeBlack) probeBlack.setAttribute('transform', `translate(${coords.bx}, ${coords.by})`);
-                }, 30);
-
-                if (target === 'IB') {
-                    const jump = document.getElementById('wire-ib-jumper');
-                    if(jump) jump.style.opacity = '0';
-                }
-                if (target === 'IC') {
-                    const jump = document.getElementById('wire-ic-jumper');
-                    if(jump) jump.style.opacity = '0';
                 }
             }
+
+            // Re-evaluate circuit flow now that ammeter bridges the series gap for IB or IC
+            refreshCircuitOperation();
 
             let val = 0.00;
             let activeState = currentMode === 'pulse' ? pulseState : (currentMode === 'on');
@@ -2111,14 +2656,13 @@
             const pct = Math.min(100, Math.max(0, (val / maxRef) * 100));
             if(meterBar) meterBar.style.width = `${pct}%`;
 
-            // อัปเดตวงแหวนแอนิเมชันจุดที่กำลังวัดบนหน้าผังวงจร Schematic
             updateSchematicMarker(target, val);
             
             if (!isAuto && feedback) {
                 feedback.classList.remove('hidden');
                 if (target === 'IB' || target === 'IC') {
                     feedback.className = "mt-3 rounded-xl p-3.5 border text-xs leading-relaxed transition-all bg-cyan-950/40 border-cyan-500/40 text-cyan-200";
-                    feedback.innerHTML = `<strong><i class="fas fa-check-circle mr-1"></i> โหมดวัดกระแส (${target}):</strong> เสียบสายแบบ <strong>อนุกรม</strong> (ถอดสายจั๊มเปอร์ออก)<br>ค่าที่อ่านได้: <span class="font-mono font-bold text-cyan-300 text-sm">${val.toFixed(2)} mA</span>`;
+                    feedback.innerHTML = `<strong><i class="fas fa-check-circle mr-1"></i> โหมดวัดกระแส (${target}):</strong> ปลดสายจั๊มเปอร์แล้วแทรกแอมมิเตอร์แบบ <strong>อนุกรม</strong> ถูกต้อง<br>ค่าที่อ่านได้: <span class="font-mono font-bold text-cyan-300 text-sm">${val.toFixed(2)} mA</span>`;
                 } else {
                     feedback.className = "mt-3 rounded-xl p-3.5 border text-xs leading-relaxed transition-all bg-emerald-950/40 border-emerald-500/40 text-emerald-200";
                     feedback.innerHTML = `<strong><i class="fas fa-check-circle mr-1"></i> โหมดวัดแรงดัน (${target}):</strong> เสียบสายวัดคร่อมจุดแบบ <strong>ขนาน</strong><br>ค่าที่อ่านได้: <span class="font-mono font-bold text-emerald-300 text-sm">${val.toFixed(2)} V</span>`;
