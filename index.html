@@ -34,6 +34,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Pre-define iframe onload handlers so early iframe loads never throw ReferenceError
+        function handleFormLoad() {
+            const loader = document.getElementById('formLoading');
+            if (loader) loader.style.display = 'none';
+        }
+        function handleQuizFormLoad() {
+            const loader = document.getElementById('quizFormLoading');
+            if (loader) loader.style.display = 'none';
+        }
+    </script>
     <style>
         body {
             font-family: 'Sarabun', sans-serif;
@@ -115,8 +126,50 @@
             fill: none;
             stroke-linecap: round;
             stroke-linejoin: round;
-            transition: opacity 0.25s ease, stroke-width 0.2s ease;
+            transition: opacity 0.25s ease, stroke-width 0.2s ease, filter 0.25s ease;
             cursor: pointer;
+            filter: drop-shadow(0 4px 5px rgba(15, 23, 42, 0.35));
+        }
+        .jumper-lead:hover {
+            stroke-width: 7;
+            filter: drop-shadow(0 6px 8px rgba(6, 182, 212, 0.45));
+        }
+        .jumper-highlight {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.55);
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            pointer-events: none;
+        }
+        .jumper-unplugged {
+            fill: none;
+            stroke-width: 2.4;
+            stroke-dasharray: 6, 5;
+            opacity: 0.65;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .jumper-unplugged:hover {
+            opacity: 1;
+            stroke-width: 3.4;
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+        }
+        @keyframes plugSnapIn {
+            0% { transform: scale(1.35) translateY(-7px); opacity: 0.4; }
+            60% { transform: scale(0.92) translateY(1px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .clip-snap-anim {
+            transform-box: fill-box;
+            transform-origin: 50% 100%;
+            animation: plugSnapIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .terminal-hit {
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .terminal-hit:hover {
+            opacity: 0.92;
         }
         .jumper-lead:hover {
             stroke-width: 6.5;
@@ -621,21 +674,20 @@
                     </div>
                 </div>
 
-                <!-- Interactive Jumper / Alligator Wire Patch Toolbar -->
-                <div id="jumperToolbar" class="mb-2.5 bg-slate-900/95 border border-slate-700/80 rounded-xl p-2 sm:px-3 sm:py-2 shadow-md flex flex-col xl:flex-row items-start xl:items-center justify-between gap-2 shrink-0">
+                <!-- Interactive Jumper / Alligator Wires Control Bar -->
+                <div class="mb-2.5 bg-slate-900/95 border border-slate-700/80 rounded-xl p-2 sm:px-3 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-2 shadow-md shrink-0">
                     <div class="flex items-center gap-2 flex-wrap w-full xl:w-auto">
                         <span class="text-[11px] font-bold text-amber-400 flex items-center gap-1.5 shrink-0">
-                            <i class="fas fa-plug"></i> สายจั๊ม / ปากคีบ (<span id="jumperCountText" class="font-mono text-white">0/6</span>):
+                            <i class="fas fa-plug"></i>
+                            <span>สายจั๊ม / ปากคีบ ( <span id="jumperCountText" class="font-mono text-amber-300 font-bold">0/4</span> ):</span>
                         </span>
-                        <div id="jumperChipsContainer" class="flex items-center gap-1.5 flex-wrap">
-                            <!-- Populated dynamically via JS -->
-                        </div>
+                        <div id="jumperChipsContainer" class="flex items-center gap-1.5 flex-wrap"></div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0 w-full xl:w-auto justify-end">
+                    <div class="flex items-center gap-1.5 shrink-0 self-end xl:self-auto">
                         <button onclick="connectAllJumpers()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition shadow flex items-center gap-1">
                             <i class="fas fa-link"></i> <span>ต่อสายครบทั้งหมด</span>
                         </button>
-                        <button onclick="disconnectAllJumpers()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
+                        <button onclick="disconnectAllJumpers()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-semibold transition flex items-center gap-1">
                             <i class="fas fa-unlink"></i> <span>ถอดสายทั้งหมด</span>
                         </button>
                     </div>
@@ -643,8 +695,7 @@
 
                 <!-- SVG Container 1: Simulator Workbench -->
                 <div class="w-full relative flex-1 min-h-0 flex flex-col justify-center">
-                    <svg id="circuitSvg" viewBox="0 0 950 550" class="w-full h-auto max-h-[56vh] block select-none mx-auto" preserveAspectRatio="xMidYMid meet">
-                        
+                    <svg id="circuitSvg" viewBox="0 0 950 550" class="w-full h-auto max-h-[60vh] block select-none mx-auto" preserveAspectRatio="xMidYMid meet">
                         <defs>
                             <g id="resistor"><polyline points="0,0 10,-10 20,10 30,-10 40,10 50,-10 60,0" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/></g>
                             <g id="ground">
@@ -653,30 +704,54 @@
                                 <line x1="-10" y1="22" x2="10" y2="22" stroke="#0f172a" stroke-width="3.5"/>
                                 <line x1="-4" y1="29" x2="4" y2="29" stroke="#0f172a" stroke-width="3.5"/>
                             </g>
+
+                            <!-- Alligator Clip / Banana Plug Graphics (Enhanced Realistic Boot & Metal Jaws) -->
+                            <g id="clip-red">
+                                <path d="M -5 -4 L 5 -4 L 2.5 5 L -2.5 5 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+                                <line x1="-2" y1="0" x2="2" y2="0" stroke="#64748b" stroke-width="1"/>
+                                <rect x="-7.5" y="-17" width="15" height="13" rx="3.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                                <line x1="-4.5" y1="-13" x2="4.5" y2="-13" stroke="#fca5a5" stroke-width="1.2"/>
+                                <line x1="-4.5" y1="-9" x2="4.5" y2="-9" stroke="#991b1b" stroke-width="1.2"/>
+                                <path d="M -4 -22 L 4 -22 L 5.5 -17 L -5.5 -17 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>
+                            </g>
+                            <g id="clip-black">
+                                <path d="M -5 -4 L 5 -4 L 2.5 5 L -2.5 5 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+                                <line x1="-2" y1="0" x2="2" y2="0" stroke="#64748b" stroke-width="1"/>
+                                <rect x="-7.5" y="-17" width="15" height="13" rx="3.5" fill="#334155" stroke="#020617" stroke-width="1.5"/>
+                                <line x1="-4.5" y1="-13" x2="4.5" y2="-13" stroke="#94a3b8" stroke-width="1.2"/>
+                                <line x1="-4.5" y1="-9" x2="4.5" y2="-9" stroke="#0f172a" stroke-width="1.2"/>
+                                <path d="M -4 -22 L 4 -22 L 5.5 -17 L -5.5 -17 Z" fill="#1e293b" stroke="#020617" stroke-width="1.2"/>
+                            </g>
+                            <g id="clip-purple">
+                                <path d="M -5 -4 L 5 -4 L 2.5 5 L -2.5 5 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+                                <line x1="-2" y1="0" x2="2" y2="0" stroke="#64748b" stroke-width="1"/>
+                                <rect x="-7.5" y="-17" width="15" height="13" rx="3.5" fill="#a855f7" stroke="#581c87" stroke-width="1.5"/>
+                                <line x1="-4.5" y1="-13" x2="4.5" y2="-13" stroke="#e9d5ff" stroke-width="1.2"/>
+                                <line x1="-4.5" y1="-9" x2="4.5" y2="-9" stroke="#6b21a8" stroke-width="1.2"/>
+                                <path d="M -4 -22 L 4 -22 L 5.5 -17 L -5.5 -17 Z" fill="#9333ea" stroke="#4c1d95" stroke-width="1.2"/>
+                            </g>
+                            <g id="clip-blue">
+                                <path d="M -5 -4 L 5 -4 L 2.5 5 L -2.5 5 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+                                <line x1="-2" y1="0" x2="2" y2="0" stroke="#64748b" stroke-width="1"/>
+                                <rect x="-7.5" y="-17" width="15" height="13" rx="3.5" fill="#0ea5e9" stroke="#1e3a8a" stroke-width="1.5"/>
+                                <line x1="-4.5" y1="-13" x2="4.5" y2="-13" stroke="#bae6fd" stroke-width="1.2"/>
+                                <line x1="-4.5" y1="-9" x2="4.5" y2="-9" stroke="#1d4ed8" stroke-width="1.2"/>
+                                <path d="M -4 -22 L 4 -22 L 5.5 -17 L -5.5 -17 Z" fill="#0284c7" stroke="#1e3a8a" stroke-width="1.2"/>
+                            </g>
+                            <g id="clip-amber">
+                                <path d="M -5 -4 L 5 -4 L 2.5 5 L -2.5 5 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+                                <line x1="-2" y1="0" x2="2" y2="0" stroke="#64748b" stroke-width="1"/>
+                                <rect x="-7.5" y="-17" width="15" height="13" rx="3.5" fill="#f59e0b" stroke="#9a3412" stroke-width="1.5"/>
+                                <line x1="-4.5" y1="-13" x2="4.5" y2="-13" stroke="#fef08a" stroke-width="1.2"/>
+                                <line x1="-4.5" y1="-9" x2="4.5" y2="-9" stroke="#b45309" stroke-width="1.2"/>
+                                <path d="M -4 -22 L 4 -22 L 5.5 -17 L -5.5 -17 Z" fill="#d97706" stroke="#78350f" stroke-width="1.2"/>
+                            </g>
                             
                             <!-- Terminal Socket Graphics -->
                             <g id="socket-red"><circle cx="0" cy="0" r="11" fill="#dc2626" stroke="#991b1b" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#1e293b"/><circle cx="0" cy="0" r="3" fill="#000000"/></g>
                             <g id="socket-black"><circle cx="0" cy="0" r="11" fill="#1e293b" stroke="#020617" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#0f172a"/><circle cx="0" cy="0" r="3" fill="#000000"/></g>
                             <g id="socket-blue"><circle cx="0" cy="0" r="11" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#1e293b"/><circle cx="0" cy="0" r="3" fill="#000000"/></g>
                             <g id="socket-purple"><circle cx="0" cy="0" r="11" fill="#7e22ce" stroke="#581c87" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#1e293b"/><circle cx="0" cy="0" r="3" fill="#000000"/></g>
-
-                            <!-- Alligator Clip / Banana Plug Graphics -->
-                            <g id="clip-red">
-                                <rect x="-7" y="-16" width="14" height="12" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
-                                <polygon points="-5,-4 5,-4 2,4 -2,4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
-                            </g>
-                            <g id="clip-black">
-                                <rect x="-7" y="-16" width="14" height="12" rx="3" fill="#1e293b" stroke="#020617" stroke-width="1.5"/>
-                                <polygon points="-5,-4 5,-4 2,4 -2,4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
-                            </g>
-                            <g id="clip-purple">
-                                <rect x="-7" y="-16" width="14" height="12" rx="3" fill="#7e22ce" stroke="#4c1d95" stroke-width="1.5"/>
-                                <polygon points="-5,-4 5,-4 2,4 -2,4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
-                            </g>
-                            <g id="clip-blue">
-                                <rect x="-7" y="-16" width="14" height="12" rx="3" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
-                                <polygon points="-5,-4 5,-4 2,4 -2,4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
-                            </g>
                             
                             <!-- Realistic Multimeter Probes -->
                             <g id="probe-red">
@@ -866,96 +941,96 @@
                             <rect x="850" y="240" width="80" height="170" class="hotspot" onclick="showInfo('vce')"/>
                         </g>
 
-                        <!-- ================= INTERACTIVE JUMPER / ALLIGATOR WIRES LAYER (WITH LARGE TOUCH HITBOXES) ================= -->
+                        <!-- ================= INTERACTIVE JUMPER / ALLIGATOR WIRES LAYER (WITH NATURAL SWAY & SPECULAR SHEEN) ================= -->
                         <g id="jumper-wires-layer">
                             <!-- 1. +5V Alligator Wire: (80,80) -> (180,80) -->
                             <g id="jwire-group-VCC" onclick="toggleJumper('VCC')" class="terminal-hit">
-                                <circle id="jpulse-VCC" cx="130" cy="80" r="14" fill="none" stroke="#dc2626" stroke-width="2" class="socket-pulse-ring"/>
-                                <path id="jpath-VCC" d="M 80 80 Q 130 42 180 80" class="jumper-unplugged"/>
+                                <circle id="jpulse-VCC" cx="130" cy="80" r="14" fill="none" stroke="#ef4444" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-VCC" d="M 80 80 Q 130 34 180 80" class="jumper-unplugged" stroke="#ef4444"/>
+                                <path id="jsheen-VCC" d="M 80 80 Q 130 34 180 80" class="jumper-highlight hidden"/>
                                 <g id="jclips-VCC" class="hidden pointer-events-none">
                                     <use href="#clip-red" x="80" y="80"/>
                                     <use href="#clip-red" x="180" y="80"/>
                                 </g>
-                                <rect x="92" y="54" width="76" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="#dc2626" stroke-width="1"/>
-                                <text x="130" y="66" text-anchor="middle" font-size="10" font-weight="bold" fill="#fca5a5">+5V JUMPER</text>
-                                <!-- Wide Invisible Touch/Click Hit Area -->
-                                <path d="M 80 80 Q 130 42 180 80" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
+                                <rect x="92" y="52" width="76" height="18" rx="5" fill="rgba(15,23,42,0.88)" stroke="#ef4444" stroke-width="1.2"/>
+                                <text x="130" y="64" text-anchor="middle" font-size="10" font-weight="bold" fill="#fca5a5">+5V JUMPER</text>
+                                <path d="M 80 80 Q 130 34 180 80" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
                                 <circle cx="80" cy="80" r="24" fill="transparent" pointer-events="all"/>
                                 <circle cx="180" cy="80" r="24" fill="transparent" pointer-events="all"/>
                             </g>
 
                             <!-- 2. GND Alligator Wire: (80,480) -> (170,480) -->
                             <g id="jwire-group-GND" onclick="toggleJumper('GND')" class="terminal-hit">
-                                <circle id="jpulse-GND" cx="125" cy="480" r="14" fill="none" stroke="#334155" stroke-width="2" class="socket-pulse-ring"/>
-                                <path id="jpath-GND" d="M 80 480 Q 125 516 170 480" class="jumper-unplugged"/>
+                                <circle id="jpulse-GND" cx="125" cy="480" r="14" fill="none" stroke="#475569" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-GND" d="M 80 480 Q 125 524 170 480" class="jumper-unplugged" stroke="#64748b"/>
+                                <path id="jsheen-GND" d="M 80 480 Q 125 524 170 480" class="jumper-highlight hidden"/>
                                 <g id="jclips-GND" class="hidden pointer-events-none">
                                     <use href="#clip-black" x="80" y="480"/>
                                     <use href="#clip-black" x="170" y="480"/>
                                 </g>
-                                <rect x="86" y="492" width="78" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="#64748b" stroke-width="1"/>
-                                <text x="125" y="504" text-anchor="middle" font-size="10" font-weight="bold" fill="#e2e8f0">GND JUMPER</text>
-                                <!-- Wide Invisible Touch/Click Hit Area -->
-                                <path d="M 80 480 Q 125 516 170 480" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
+                                <rect x="86" y="494" width="78" height="18" rx="5" fill="rgba(15,23,42,0.88)" stroke="#64748b" stroke-width="1.2"/>
+                                <text x="125" y="506" text-anchor="middle" font-size="10" font-weight="bold" fill="#e2e8f0">GND JUMPER</text>
+                                <path d="M 80 480 Q 125 524 170 480" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
                                 <circle cx="80" cy="480" r="24" fill="transparent" pointer-events="all"/>
                                 <circle cx="170" cy="480" r="24" fill="transparent" pointer-events="all"/>
                             </g>
 
                             <!-- 3. PULSE INPUT (+) Jumper Wire: (270,450) -> (250,360) -->
                             <g id="jwire-group-PULSE" onclick="toggleJumper('PULSE')" class="terminal-hit">
-                                <circle id="jpulse-PULSE" cx="250" cy="360" r="14" fill="none" stroke="#9333ea" stroke-width="2" class="socket-pulse-ring"/>
-                                <path id="jpath-PULSE" d="M 270 450 C 210 445, 195 375, 250 360" class="jumper-unplugged"/>
+                                <circle id="jpulse-PULSE" cx="250" cy="360" r="14" fill="none" stroke="#a855f7" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-PULSE" d="M 270 450 Q 202 412 250 360" class="jumper-unplugged" stroke="#a855f7"/>
+                                <path id="jsheen-PULSE" d="M 270 450 Q 202 412 250 360" class="jumper-highlight hidden"/>
                                 <g id="jclips-PULSE" class="hidden pointer-events-none">
                                     <use href="#clip-purple" x="270" y="450"/>
                                     <use href="#clip-purple" x="250" y="360"/>
                                 </g>
-                                <rect x="166" y="392" width="76" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="#a855f7" stroke-width="1"/>
-                                <text x="204" y="404" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e9d5ff">PULSE (+)</text>
-                                <!-- Wide Invisible Touch/Click Hit Area -->
-                                <path d="M 270 450 C 210 445, 195 375, 250 360" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
+                                <rect x="162" y="392" width="76" height="18" rx="5" fill="rgba(15,23,42,0.88)" stroke="#a855f7" stroke-width="1.2"/>
+                                <text x="200" y="404" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e9d5ff">PULSE (+)</text>
+                                <path d="M 270 450 Q 202 412 250 360" stroke="transparent" stroke-width="40" fill="none" pointer-events="all"/>
                                 <circle cx="270" cy="450" r="24" fill="transparent" pointer-events="all"/>
                                 <circle cx="250" cy="360" r="24" fill="transparent" pointer-events="all"/>
                             </g>
 
                             <!-- 4. PULSE GND (-) Jumper Wire: (335,450) -> (335,480) -->
                             <g id="jwire-group-PULSE_GND" onclick="toggleJumper('PULSE_GND')" class="terminal-hit">
-                                <circle id="jpulse-PULSE_GND" cx="335" cy="465" r="14" fill="none" stroke="#334155" stroke-width="2" class="socket-pulse-ring"/>
-                                <path id="jpath-PULSE_GND" d="M 335 450 Q 355 465 335 480" class="jumper-unplugged"/>
+                                <circle id="jpulse-PULSE_GND" cx="335" cy="465" r="14" fill="none" stroke="#475569" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-PULSE_GND" d="M 335 450 Q 362 465 335 480" class="jumper-unplugged" stroke="#64748b"/>
+                                <path id="jsheen-PULSE_GND" d="M 335 450 Q 362 465 335 480" class="jumper-highlight hidden"/>
                                 <g id="jclips-PULSE_GND" class="hidden pointer-events-none">
                                     <use href="#clip-black" x="335" y="450"/>
                                     <use href="#clip-black" x="335" y="480"/>
                                 </g>
-                                <rect x="358" y="456" width="76" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="#64748b" stroke-width="1"/>
-                                <text x="396" y="468" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">PULSE GND</text>
-                                <!-- Wide Invisible Touch/Click Hit Area -->
-                                <path d="M 335 450 Q 355 465 335 480" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
+                                <rect x="360" y="456" width="76" height="18" rx="5" fill="rgba(15,23,42,0.88)" stroke="#64748b" stroke-width="1.2"/>
+                                <text x="398" y="468" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">PULSE GND</text>
+                                <path d="M 335 450 Q 362 465 335 480" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
                                 <circle cx="335" cy="450" r="24" fill="transparent" pointer-events="all"/>
                                 <circle cx="335" cy="480" r="24" fill="transparent" pointer-events="all"/>
                             </g>
 
                             <!-- 5. IB Jumper Wire: (420,300) -> (520,300) -->
                             <g id="jwire-group-IB" onclick="toggleJumper('IB')" class="terminal-hit">
-                                <circle id="jpulse-IB" cx="470" cy="300" r="14" fill="none" stroke="#2563eb" stroke-width="2" class="socket-pulse-ring"/>
-                                <path id="jpath-IB" d="M 420 300 Q 470 282 520 300" class="jumper-unplugged"/>
+                                <circle id="jpulse-IB" cx="470" cy="300" r="14" fill="none" stroke="#0ea5e9" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-IB" d="M 420 300 Q 470 274 520 300" class="jumper-unplugged" stroke="#0ea5e9"/>
+                                <path id="jsheen-IB" d="M 420 300 Q 470 274 520 300" class="jumper-highlight hidden"/>
                                 <g id="jclips-IB" class="hidden pointer-events-none">
                                     <use href="#clip-blue" x="420" y="300"/>
                                     <use href="#clip-black" x="520" y="300"/>
                                 </g>
-                                <!-- Wide Invisible Touch/Click Hit Area -->
-                                <path d="M 420 300 Q 470 282 520 300" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
+                                <path d="M 420 300 Q 470 274 520 300" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
                                 <circle cx="420" cy="300" r="24" fill="transparent" pointer-events="all"/>
                                 <circle cx="520" cy="300" r="24" fill="transparent" pointer-events="all"/>
                             </g>
 
                             <!-- 6. IC Jumper Wire: (600,80) -> (720,80) -->
                             <g id="jwire-group-IC" onclick="toggleJumper('IC')" class="terminal-hit">
-                                <circle id="jpulse-IC" cx="660" cy="80" r="14" fill="none" stroke="#dc2626" stroke-width="2" class="socket-pulse-ring"/>
-                                <path id="jpath-IC" d="M 600 80 Q 660 62 720 80" class="jumper-unplugged"/>
+                                <circle id="jpulse-IC" cx="660" cy="80" r="14" fill="none" stroke="#f59e0b" stroke-width="2" class="socket-pulse-ring"/>
+                                <path id="jpath-IC" d="M 600 80 Q 660 54 720 80" class="jumper-unplugged" stroke="#f59e0b"/>
+                                <path id="jsheen-IC" d="M 600 80 Q 660 54 720 80" class="jumper-highlight hidden"/>
                                 <g id="jclips-IC" class="hidden pointer-events-none">
-                                    <use href="#clip-red" x="600" y="80"/>
+                                    <use href="#clip-amber" x="600" y="80"/>
                                     <use href="#clip-black" x="720" y="80"/>
                                 </g>
-                                <!-- Wide Invisible Touch/Click Hit Area -->
-                                <path d="M 600 80 Q 660 62 720 80" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
+                                <path d="M 600 80 Q 660 54 720 80" stroke="transparent" stroke-width="44" fill="none" pointer-events="all"/>
                                 <circle cx="600" cy="80" r="24" fill="transparent" pointer-events="all"/>
                                 <circle cx="720" cy="80" r="24" fill="transparent" pointer-events="all"/>
                             </g>
@@ -1453,12 +1528,30 @@
 
         // ================= JUMPER / ALLIGATOR WIRE STATE SYSTEM =================
         const jumperConfig = [
-            { id: 'VCC',       label: '+5V',       desc: 'ต่อไฟเลี้ยงหลัก +5V เข้าวงจร',         color: '#dc2626' },
-            { id: 'GND',       label: 'GND',       desc: 'ต่อกราวด์ร่วม 0V ครบวงจร',           color: '#475569' },
-            { id: 'PULSE',     label: 'PULSE (+)', desc: 'ต่อขั้วบวกสัญญาณพัลส์ 0–5V เข้าสวิตช์', color: '#9333ea' },
-            { id: 'PULSE_GND', label: 'PULSE GND', desc: 'ต่อขั้วลบ (-) ของ PULSE INPUT ลง GND',  color: '#334155' },
-            { id: 'IB',        label: 'IB',        desc: 'ต่อจั๊มเปอร์วงจรกระแส Base (IB)',    color: '#2563eb' },
-            { id: 'IC',        label: 'IC',        desc: 'ต่อจั๊มเปอร์วงจรกระแส Collector (IC)', color: '#ea580c' }
+            {
+                id: 'VCC', label: '+5V', desc: 'ต่อไฟเลี้ยงหลัก +5V เข้าวงจร', color: '#ef4444',
+                x1: 80, y1: 80, x2: 180, y2: 80, cx: 130, cy: 34, ampX: 2.2, ampY: 5.5, speed: 2.1, phase: 0.2
+            },
+            {
+                id: 'GND', label: 'GND', desc: 'ต่อกราวด์ร่วม 0V ครบวงจร', color: '#334155',
+                x1: 80, y1: 480, x2: 170, y2: 480, cx: 125, cy: 524, ampX: 2.0, ampY: 5.0, speed: 1.9, phase: 1.4
+            },
+            {
+                id: 'PULSE', label: 'PULSE (+)', desc: 'ต่อขั้วบวกสัญญาณพัลส์ 0–5V เข้าสวิตช์', color: '#a855f7',
+                x1: 270, y1: 450, x2: 250, y2: 360, cx: 202, cy: 412, ampX: 6.0, ampY: 2.8, speed: 2.4, phase: 2.5
+            },
+            {
+                id: 'PULSE_GND', label: 'PULSE GND', desc: 'ต่อขั้วลบ (-) ของ PULSE INPUT ลง GND', color: '#334155',
+                x1: 335, y1: 450, x2: 335, y2: 480, cx: 362, cy: 465, ampX: 4.5, ampY: 1.8, speed: 2.2, phase: 3.7
+            },
+            {
+                id: 'IB', label: 'IB', desc: 'ต่อจั๊มเปอร์วงจรกระแส Base (IB)', color: '#0ea5e9',
+                x1: 420, y1: 300, x2: 520, y2: 300, cx: 470, cy: 274, ampX: 2.5, ampY: 5.8, speed: 2.3, phase: 4.6
+            },
+            {
+                id: 'IC', label: 'IC', desc: 'ต่อจั๊มเปอร์วงจรกระแส Collector (IC)', color: '#f59e0b',
+                x1: 600, y1: 80, x2: 720, y2: 80, cx: 660, cy: 54, ampX: 2.8, ampY: 6.0, speed: 2.0, phase: 5.4
+            }
         ];
 
         const jumperConnected = {
@@ -1559,14 +1652,23 @@
                 const pulseEl = document.getElementById(`jpulse-${j.id}`);
                 const clipsEl = document.getElementById(`jclips-${j.id}`);
                 const pathEl = document.getElementById(`jpath-${j.id}`);
+                const sheenEl = document.getElementById(`jsheen-${j.id}`);
 
                 if (pulseEl) {
                     if (isConn || !isRequired) pulseEl.classList.add('hidden');
                     else pulseEl.classList.remove('hidden');
                 }
                 if (clipsEl) {
-                    if (isConn) clipsEl.classList.remove('hidden');
-                    else clipsEl.classList.add('hidden');
+                    if (isConn) {
+                        clipsEl.classList.remove('hidden');
+                    } else {
+                        clipsEl.classList.add('hidden');
+                        clipsEl.classList.remove('clip-snap-anim');
+                    }
+                }
+                if (sheenEl) {
+                    if (isConn) sheenEl.classList.remove('hidden');
+                    else sheenEl.classList.add('hidden');
                 }
 
                 if (pathEl) {
@@ -1574,12 +1676,12 @@
                         pathEl.classList.remove('jumper-unplugged');
                         pathEl.classList.add('jumper-lead');
                         pathEl.setAttribute('stroke', j.color);
-                        pathEl.setAttribute('stroke-width', '5');
+                        pathEl.setAttribute('stroke-width', '5.5');
                         pathEl.removeAttribute('stroke-dasharray');
                     } else {
                         pathEl.classList.remove('jumper-lead');
                         pathEl.classList.add('jumper-unplugged');
-                        pathEl.removeAttribute('stroke');
+                        pathEl.setAttribute('stroke', j.color);
                         pathEl.removeAttribute('stroke-width');
                     }
                 }
@@ -1589,8 +1691,19 @@
             refreshCircuitOperation();
         }
 
+        function triggerClipSnapAnimation(id) {
+            const clipsEl = document.getElementById(`jclips-${id}`);
+            if (!clipsEl) return;
+            clipsEl.classList.remove('clip-snap-anim');
+            void clipsEl.offsetWidth; // Force reflow for repeatable spring snap
+            clipsEl.classList.add('clip-snap-anim');
+        }
+
         function toggleJumper(id) {
             jumperConnected[id] = !jumperConnected[id];
+            if (jumperConnected[id]) {
+                triggerClipSnapAnimation(id);
+            }
 
             // If probes are currently measuring IB or IC and the user re-connects that jumper, stop probing
             if (isProbesConnected) {
@@ -1623,7 +1736,10 @@
         }
 
         function connectAllJumpers() {
-            jumperConfig.forEach(j => { jumperConnected[j.id] = true; });
+            jumperConfig.forEach((j, idx) => {
+                jumperConnected[j.id] = true;
+                setTimeout(() => triggerClipSnapAnimation(j.id), idx * 45);
+            });
             if (isProbesConnected && (currentSelectedTarget === 'IB' || currentSelectedTarget === 'IC')) {
                 isProbesConnected = false;
                 hideAllMeterGuides();
@@ -1776,6 +1892,7 @@
 
         let isCircuitFlowing = false;
         let particlePhase = 0;
+        let wireSwayTime = 0;
         let lastFrameTime = 0;
         const simParticleNodes = [];
         const schParticleNodes = [];
@@ -1824,6 +1941,26 @@
             if (!lastFrameTime) lastFrameTime = timestamp;
             const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
             lastFrameTime = timestamp;
+            wireSwayTime += dt;
+
+            // Natural physical cable sway for all jumper/alligator wires (keeps endpoints locked in sockets)
+            jumperConfig.forEach(j => {
+                const pathEl = document.getElementById(`jpath-${j.id}`);
+                const sheenEl = document.getElementById(`jsheen-${j.id}`);
+                if (!pathEl) return;
+
+                const isConn = jumperConnected[j.id];
+                const mult = isConn ? 1.0 : 0.45; // Connected flexible silicone cables sway naturally; unplugged dashed guides breathe gently
+                const t = wireSwayTime * j.speed + j.phase;
+                const swayX = Math.sin(t) * j.ampX * mult + Math.cos(t * 0.6) * (j.ampX * 0.35) * mult;
+                const swayY = Math.cos(t * 0.85) * j.ampY * mult + Math.sin(t * 1.4) * (j.ampY * 0.25) * mult;
+
+                const d = `M ${j.x1} ${j.y1} Q ${(j.cx + swayX).toFixed(1)} ${(j.cy + swayY).toFixed(1)} ${j.x2} ${j.y2}`;
+                pathEl.setAttribute('d', d);
+                if (sheenEl && isConn) {
+                    sheenEl.setAttribute('d', d);
+                }
+            });
 
             const simLayer = document.getElementById('sim-particles-layer');
             const schLayer = document.getElementById('sch-particles-layer');
